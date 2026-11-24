@@ -1,0 +1,72 @@
+# Kisan Saarthi MP
+
+A farm carbon and cost advisor for smallholder farmers in Madhya Pradesh, in Hindi and English.
+
+Built for **Build 2036**, the official hackathon of the 11th TiE Global Summit 2026, **Frontier 02: Climate & Clean Energy**. The idea comes from our brainstorming sessions and our work experience in agriculture, sustainability and Indian-language technology. It is built around one user, the farmer, and uses published emission factors for every number.
+
+## What it does
+
+1. The farmer **speaks in Hindi** (or English), or types, for example "विदिशा, पांच एकड़ गेहूं, दस बोरी यूरिया, डीज़ल पंप, पराली जलाते हैं". Claude fills in the form (district, crop, acres, urea and DAP per acre, pump, irrigation, residue burning), converting bags to kg per acre. The farmer checks the highlighted fields.
+2. **Code** calculates the season's greenhouse gas emissions by source, using published factors (IPCC 2006 and 2019, IPCC AR6, CEA). See [`src/lib/factors.js`](src/lib/factors.js).
+3. **Code** prices each possible action (soil test and split urea, stop residue burning, solar pump, sprinkler or drip) by re-running the calculator with changed inputs.
+4. **Claude** (Anthropic API) picks the best 1–3 actions for this farm and explains them in simple Hindi or English, timed to the live 7-day forecast (Open-Meteo). It is told to use only the numbers it is given.
+5. The farmer sees the **official MSP** next to **sample mandi prices** for their district (clearly labelled as sample data in this prototype; live Agmarknet prices are the next step).
+6. The farmer can **listen** to the advice (browser text-to-speech, Hindi or English).
+
+Without an API key the app still runs in a clearly labelled **demo mode**, with advice from a fixed template.
+
+## Run it
+
+Needs Node.js 22 or later.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+Put your Anthropic API key in `.env` (optional; without it you get demo mode).
+
+```bash
+npm run build && npm start
+```
+
+Open http://localhost:8787.
+
+For development with hot reload, run `npm run dev` and open http://localhost:5173.
+
+```bash
+npm test
+```
+
+The tests check the carbon maths against hand calculations.
+
+## How the numbers stay honest
+
+- All carbon and rupee figures come from [`src/lib/carbon.js`](src/lib/carbon.js), never from the AI.
+- Every factor in [`src/lib/factors.js`](src/lib/factors.js) names its source. Our own estimates are marked `assumption: true` and shown to the farmer as assumptions.
+- The server recalculates everything; it does not trust numbers sent from the browser.
+- The AI's chosen actions are checked against the list the code produced; unknown ones are dropped.
+
+## Project layout
+
+```
+server/index.js      API: validates input, runs the calculator, gets weather and advice
+server/advisor.js    Claude call (structured output) and demo-mode template
+server/weather.js    Open-Meteo 7-day forecast, cached 30 minutes
+server/voice.js      Spoken sentence -> form fields (Claude; keyword parser in demo mode)
+src/VoiceFill.jsx    Mic button (browser speech recognition, hi-IN) and typed fallback
+server/market.js     Official MSP + sample mandi prices (labelled; live Agmarknet planned)
+src/lib/factors.js   Emission factors and prices, with sources
+src/lib/carbon.js    Carbon calculator and action pricing
+src/lib/mp.js        MP districts and crop defaults
+src/App.jsx          Farmer screen (Hindi/English, mobile-first, accessible)
+test/                Calculator tests
+submission/          Build 2036 submission documents
+```
+
+## Licence
+
+MIT
