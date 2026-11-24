@@ -12,7 +12,7 @@
 # gives you (Settings > Networking > Generate Domain), e.g. field-notes-production.up.railway.app
 [[redirects]]
   from = "/api/*"
-  to = "https://RAILWAY_DOMAIN/api/:splat"
+  to = "https://field-notes-production-335c4489.up.railway.app/api/:splat"
   status = 200
   force = true
 
