@@ -15,7 +15,7 @@ From the event page and FAQ (read 23 Nov 2026):
 
 | Item | What it means for us | Status |
 |---|---|---|
-| Working AI-enabled prototype | A live link judges can open, plus the code on GitHub | Runs locally; not yet deployed or on GitHub |
+| Working AI-enabled prototype | A live link judges can open, plus the code on GitHub | Live: https://fieldbuild.netlify.app (demo mode until API key added); code in private repo field-notes |
 | Architecture | One diagram and one page on how the parts fit | Draft: ARCHITECTURE.md |
 | Impact case | Problem, who it helps, numbers with sources, how it scales in MP | Draft: IMPACT_CASE.md (2 items to verify) |
 
