@@ -1,7 +1,15 @@
 // Farm carbon calculator. Pure functions, shared by the browser and the server.
 // The AI never computes these numbers; it only explains them.
 
-import { GWP, NITROGEN, FERTILISERS, UREA_CO2, ENERGY, RESIDUE_BURNING, PRICES, ACTION_ASSUMPTIONS } from "./factors.js";
+import { GWP, NITROGEN, FERTILISERS, UREA_CO2, ENERGY, RESIDUE_BURNING, PRICES, ACTION_ASSUMPTIONS, IRRIGATION_DEPTH_MM, SQ_M_PER_ACRE } from "./factors.js";
+
+// Litres of water saved per season by moving from flood to sprinkler or drip.
+export function waterSavedLitres(acres, cropId) {
+  const depthMm = IRRIGATION_DEPTH_MM.value[cropId];
+  if (!depthMm || !(acres > 0)) return 0;
+  const floodLitres = acres * SQ_M_PER_ACRE * (depthMm / 1000) * 1000; // m3 -> litres
+  return Math.round((floodLitres * ACTION_ASSUMPTIONS.pumpingCutWithSprinkler.value) / 1000) * 1000;
+}
 
 const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 
@@ -105,6 +113,7 @@ export function candidateActions(farm) {
     actions.push({
       id: "solar_pump",
       ...diff({ pump: "solar", dieselLitres: 0 }),
+      category: "decentralised_renewable",
       assumptions: ["Saving counts diesel cost only; it excludes the cost of the solar pump and any subsidy."],
       scheme: "PM-KUSUM Component B (standalone solar pumps)",
     });
@@ -116,7 +125,9 @@ export function candidateActions(farm) {
     actions.push({
       id: "sprinkler_or_drip",
       ...diff({ dieselLitres: (Number(farm.dieselLitres) || 0) * (1 - cut), electricKwh: (Number(farm.electricKwh) || 0) * (1 - cut) }),
-      assumptions: [ACTION_ASSUMPTIONS.pumpingCutWithSprinkler.source],
+      category: "water_conservation",
+      waterSavedLitres: waterSavedLitres(base.acres, farm.cropId),
+      assumptions: [ACTION_ASSUMPTIONS.pumpingCutWithSprinkler.source, IRRIGATION_DEPTH_MM.source],
       scheme: "PMKSY Per Drop More Crop",
     });
   }

@@ -73,6 +73,11 @@ export const STRINGS = {
       demo: "डेमो मोड: सामान्य शब्दों से भरा गया",
     },
     moneyLabel: "खाद/ईंधन खर्च में",
+    water: "पानी की बचत",
+    moreOptions: "और विकल्प",
+    litres: "लीटर",
+    lakhLitres: "लाख लीटर",
+    category: { decentralised_renewable: "☀️ विकेंद्रीकृत अक्षय ऊर्जा", water_conservation: "💧 जल संरक्षण" },
     schemes: {
       soil_test_split_urea: "सॉइल हेल्थ कार्ड योजना",
       stop_residue_burning: "कस्टम हायरिंग सेंटर से फसल अवशेष प्रबंधन मशीनें",
@@ -82,8 +87,8 @@ export const STRINGS = {
     assume: {
       soil_test_split_urea: "हमारा अनुमान: सॉइल हेल्थ कार्ड की मात्रा मानकर और यूरिया 2-3 बार में डालने से यूरिया लगभग 20% कम लगता है। खेत के हिसाब से फर्क होगा।",
       stop_residue_burning: "हमारा अनुमान: कंबाइन कटाई के बाद प्रति एकड़ लगभग 1 टन सूखी पराली जलती है। असली फायदा साफ हवा और मिट्टी के पोषक तत्व बचाने में है; यह आंकड़ा उसे पूरा नहीं दिखाता।",
-      solar_pump: "बचत सिर्फ डीज़ल खर्च की है। सोलर पंप लगाने का खर्च और सब्सिडी इसमें शामिल नहीं है।",
-      sprinkler_or_drip: "हमारा अनुमान: स्प्रिंकलर या ड्रिप में फ्लड सिंचाई से लगभग 30% कम पंपिंग लगती है।",
+      solar_pump: "खेत पर ही सौर ऊर्जा से पंप चलता है, डीज़ल की ज़रूरत खत्म। बचत सिर्फ डीज़ल खर्च की है; सोलर पंप लगाने का खर्च और सब्सिडी इसमें शामिल नहीं है।",
+      sprinkler_or_drip: "हमारा अनुमान: स्प्रिंकलर या ड्रिप में फ्लड सिंचाई से लगभग 30% कम पानी और पंपिंग लगती है। फ्लड सिंचाई का पानी फसल के सामान्य सिंचाई चक्र से अनुमानित है (गेहूं: 4-5 सिंचाई, लगभग 7 सेमी हर बार)।",
     },
   },
   en: {
@@ -160,6 +165,11 @@ export const STRINGS = {
       demo: "demo mode: filled from common words",
     },
     moneyLabel: "on fertiliser/fuel",
+    water: "Water saved",
+    moreOptions: "More options",
+    litres: "litres",
+    lakhLitres: "lakh litres",
+    category: { decentralised_renewable: "☀️ Decentralised renewable energy", water_conservation: "💧 Water conservation" },
     schemes: {
       soil_test_split_urea: "Soil Health Card scheme",
       stop_residue_burning: "Crop residue management machines through Custom Hiring Centres",
@@ -169,8 +179,8 @@ export const STRINGS = {
     assume: {
       soil_test_split_urea: "Our assumption: following the Soil Health Card dose and splitting urea into 2-3 doses cuts urea use by about 20%. Field results vary.",
       stop_residue_burning: "Our assumption: about 1 tonne of dry straw burns per acre after combine harvest. The bigger gain is cleaner air and keeping straw nutrients in the soil; this number understates it.",
-      solar_pump: "Saving counts diesel cost only. It does not include the cost of the solar pump or any subsidy.",
-      sprinkler_or_drip: "Our assumption: sprinkler or drip needs about 30% less pumping than flood irrigation.",
+      solar_pump: "Solar power on the farm itself runs the pump, so no diesel is needed. Saving counts diesel cost only; it does not include the cost of the solar pump or any subsidy.",
+      sprinkler_or_drip: "Our assumption: sprinkler or drip needs about 30% less water and pumping than flood irrigation. Flood water is estimated from the crop's usual irrigation schedule (wheat: 4-5 irrigations of about 7 cm).",
     },
   },
 };

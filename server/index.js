@@ -60,7 +60,7 @@ app.post("/api/advise", async (req, res) => {
   const crop = CROPS[cropId];
   // Numbers are always computed here on the server, never taken from the client or the AI.
   const footprint = computeFootprint(farm);
-  const actions = candidateActions(farm);
+  const actions = candidateActions({ ...farm, cropId });
   const weather = await getForecast(district.lat, district.lon);
   const market = samplePrices(cropId, district);
   const advice = await getAdvice({ farm, crop, district, footprint, actions, weather, market, lang });

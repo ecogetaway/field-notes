@@ -4,6 +4,11 @@ import { DISTRICTS, CROPS } from "./lib/mp.js";
 import VoiceFill from "./VoiceFill.jsx";
 
 const fmt = (n, lang) => Math.round(n).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN");
+const fmtWater = (l, lang, t) =>
+  l >= 100000
+    ? `${(l / 100000).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { maximumFractionDigits: 1 })} ${t.lakhLitres}`
+    : `${fmt(l, lang)} ${t.litres}`;
+
 
 export default function App() {
   const [lang, setLang] = useState("hi");
@@ -199,11 +204,17 @@ function Result({ r, t, lang }) {
             const n = byId[a.id];
             return (
               <li key={a.id} className="action">
+                {n.category && <span className={`badge ${n.category}`}>{t.category[n.category]}</span>}
                 <h3>{t.actions[a.id]}</h3>
                 <p className="saves">
                   {t.saves}: <strong>{fmt(n.co2eSavedKg, lang)} {t.kg}</strong>
                   {n.rsSaved > 0 && <> · <strong>{t.rs}{fmt(n.rsSaved, lang)}</strong> {t.moneyLabel}</>} {t.perSeasonShort}
                 </p>
+                {n.waterSavedLitres > 0 && (
+                  <p className="water">
+                    {t.water}: <strong>{fmtWater(n.waterSavedLitres, lang, t)}</strong> {t.perSeasonShort}
+                  </p>
+                )}
                 <p>{a.why}</p>
                 {a.steps?.length > 0 && <ul>{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
                 <p className="meta"><b>{t.when}:</b> {a.timing}</p>
@@ -213,6 +224,28 @@ function Result({ r, t, lang }) {
             );
           })}
         </ol>
+
+        {(() => {
+          const shown = new Set(advice.actions.map((a) => a.id));
+          const more = actions.filter((a) => !shown.has(a.id));
+          if (!more.length) return null;
+          return (
+            <div className="more">
+              <h3>{t.moreOptions}</h3>
+              <ul>
+                {more.map((n) => (
+                  <li key={n.id}>
+                    {n.category && <span className={`badge ${n.category}`}>{t.category[n.category]}</span>}
+                    <b>{t.actions[n.id]}</b>: {fmt(n.co2eSavedKg, lang)} {t.kg}
+                    {n.rsSaved > 0 && <> · {t.rs}{fmt(n.rsSaved, lang)}</>}
+                    {n.waterSavedLitres > 0 && <> · 💧 {fmtWater(n.waterSavedLitres, lang, t)}</>}
+                    {t.schemes[n.id] && <span className="hint"> ({t.schemes[n.id]})</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })()}
       </div>
 
       {market && (

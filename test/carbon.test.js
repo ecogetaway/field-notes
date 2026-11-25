@@ -57,3 +57,15 @@ test("sample mandi prices are stable, labelled and near MSP", () => {
   assert.equal(a.series.length, 7);
   for (const p of a.series) assert.ok(p.modalRs > 2610 * 0.85 && p.modalRs < 2610 * 1.25);
 });
+
+import { waterSavedLitres } from "../src/lib/carbon.js";
+test("water saved: 5 acres wheat, 30% of 350 mm", () => {
+  // 5 * 4046.86 m2 * 0.35 m = 7082 m3 = 7,082,005 L; 30% = 2,124,602 -> rounded to 2,125,000
+  assert.equal(waterSavedLitres(5, "wheat"), 2125000);
+  assert.equal(waterSavedLitres(5, "unknown"), 0);
+  const acts = candidateActions({ ...wheatFarm, cropId: "wheat" });
+  const spr = acts.find((a) => a.id === "sprinkler_or_drip");
+  assert.equal(spr.waterSavedLitres, 2125000);
+  assert.equal(spr.category, "water_conservation");
+  assert.equal(acts.find((a) => a.id === "solar_pump").category, "decentralised_renewable");
+});

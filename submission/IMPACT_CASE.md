@@ -12,6 +12,16 @@ Madhya Pradesh farmers face rising input costs and a farm-emissions problem that
 
 Farmers get scattered advice, rarely in their language, and almost never with the numbers for their own field.
 
+## How it fits Frontier 02 (Climate & Clean Energy)
+
+| The brief asks for | Kisan Saarthi MP |
+|---|---|
+| Decarbonization | Measures each farm's emissions by source and prices every action in kg CO₂e saved |
+| Decentralized renewable energy | Solar pumps (PM-KUSUM) replace diesel on the farm itself |
+| Water conservation | Sprinkler or drip (PMKSY), with litres of water saved per season |
+| Climate-resilient systems | Advice timed to the 7-day forecast; ending stubble burning protects soil and air |
+| CleanTech | AI advisor in Hindi with voice input, built for smallholders |
+
 ## Who it helps
 
 - **Primary:** smallholder wheat, soybean, chana and maize farmers in Madhya Pradesh, starting with Malwa (Indore, Ujjain, Dewas) and the Vidisha–Raisen belt.
@@ -31,10 +41,10 @@ A 5-acre wheat farm in Vidisha using 100 kg urea and 50 kg DAP per acre, a diese
 
 | Action | kg CO₂e saved | Rupees saved per season |
 |---|---|---|
-| Solar pump (PM-KUSUM) | 536 | ₹18,000 diesel (pump cost not included) |
+| Solar pump (PM-KUSUM): decentralised renewable energy | 536 | ₹18,000 diesel (pump cost not included) |
 | Stop burning stubble | 414 | Not counted (gains are cleaner air and soil nutrients) |
 | Soil test + split urea (20% less) | 345 | ₹592 |
-| Sprinkler instead of flood | 161 | ₹5,400 diesel |
+| Sprinkler or drip instead of flood: water conservation | 161 | ₹5,400 diesel, plus about **21 lakh litres of water** saved |
 
 The two low-cost actions alone (no burning, soil-test urea) cut this farm's footprint by **759 kg CO₂e a season, about 26%**.
 
@@ -53,7 +63,7 @@ Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census
 
 ## Limits we state openly
 
-- Per-acre straw and the 20% urea and 30% pumping cuts are planning estimates, not field measurements.
+- Per-acre straw, flood-irrigation water per crop, and the 20% urea and 30% water/pumping cuts are planning estimates, not field measurements.
 - The grid electricity factor needs checking against the latest CEA database (**VERIFY**).
 - Solar pump savings exclude the pump's cost and subsidy.
 - The prototype covers 4 crops and 15 districts.

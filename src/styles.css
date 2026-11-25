@@ -74,3 +74,10 @@ textarea { font: inherit; padding: 10px; border: 1.5px solid #bdb8a8; border-rad
 .voice-heard { background: #fff; border-radius: 8px; padding: 8px 10px; margin: 8px 0 0; }
 .voice-heard.none { color: var(--warn); }
 input.filled, select.filled { border-color: var(--green-2); background: #e8f3ec; box-shadow: 0 0 0 3px #bfe3cb; }
+.badge { display: inline-block; font-size: 0.82rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px; }
+.badge.decentralised_renewable { background: #fff4d6; color: #7a5300; }
+.badge.water_conservation { background: #e3f0fb; color: #1d5a91; }
+.water { margin: 0 0 8px; color: #1d5a91; }
+.more { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.more ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 10px; }
+.more .badge { margin-right: 6px; margin-bottom: 0; }

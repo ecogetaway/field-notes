@@ -77,3 +77,13 @@ export const ACTION_ASSUMPTIONS = {
     source: "Our assumption: sprinkler or drip uses about 30% less pumping than flood irrigation for the same crop.",
   },
 };
+
+// Typical water applied by flood irrigation in one season, in millimetres of
+// water depth over the field. Used only to estimate water saved.
+export const IRRIGATION_DEPTH_MM = {
+  value: { wheat: 350, chana: 100, soybean: 50, maize: 75 },
+  assumption: true,
+  source: "Our estimate from usual irrigation counts in Madhya Pradesh: wheat 4-5 irrigations of about 7 cm; chana 1-2; soybean and maize (kharif) mostly rain-fed with 1 protective irrigation.",
+};
+
+export const SQ_M_PER_ACRE = 4046.86;
