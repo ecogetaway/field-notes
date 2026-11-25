@@ -59,7 +59,7 @@ Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census
 - Every number comes from code using published factors (IPCC 2006 and 2019 Refinement, IPCC AR6, CEA). Our own assumptions are shown on screen as assumptions.
 - The AI explains; it never produces the numbers.
 - Advice points to schemes farmers can already use: Soil Health Card, Custom Hiring Centres, PM-KUSUM, PMKSY Per Drop More Crop.
-- Hindi first, with a Listen button for farmers who prefer to hear advice.
+- Hindi first: farmers can speak their details (voice input) and listen to the advice.
 
 ## Limits we state openly
 
@@ -71,5 +71,5 @@ Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census
 ## Next 12 months (if we are selected)
 
 1. Pilot with one KVK and one FPO in the Indore–Ujjain area during the 2027 rabi season.
-2. Add Hindi voice input and WhatsApp access.
+2. Add WhatsApp and phone-call (IVR) access for farmers without smartphones, and live Agmarknet mandi prices.
 3. Measure real adoption: farmers who got a soil test, and fields not burnt.
