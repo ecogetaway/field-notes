@@ -90,7 +90,7 @@ export async function getAdvice({ farm, crop, district, footprint, actions, weat
 
     const known = new Set(actions.map((a) => a.id));
     const advice = response.parsed_output;
-    advice.actions = advice.actions.filter((a) => known.has(a.id)).slice(0, 3);
+    advice.actions = enforceWater(advice.actions.filter((a) => known.has(a.id)).slice(0, 3), actions, lang);
     return { mode: "ai", model: response.model, ...advice };
   } catch (error) {
     let reason = "error";
@@ -136,14 +136,34 @@ const T = {
   },
 };
 
+// Text for one action from the fixed template (used in demo mode and to fill in
+// an action the AI left out).
+export function templateAction(id, lang) {
+  const t = T[lang] || T.en;
+  const [why, steps, timing] = t.act[id];
+  return { id, why, steps, timing };
+}
+
+/**
+ * The server, not the model, guarantees the water-conservation step is shown
+ * when it applies: if the AI's picks leave it out, it replaces the last pick
+ * (or is added if there are fewer than 3), with template text.
+ */
+export function enforceWater(picked, candidates, lang, n = 3) {
+  const water = candidates.find((a) => a.category === "water_conservation");
+  if (!water || picked.some((a) => a.id === water.id)) return picked;
+  const out = picked.slice(0, n);
+  const add = templateAction(water.id, lang);
+  if (out.length >= n) out[n - 1] = add;
+  else out.push(add);
+  return out;
+}
+
 export function templateAdvice({ footprint, actions, weather, market, lang }) {
   const t = T[lang] || T.en;
   const top = [...footprint.sources].sort((a, b) => b.kg - a.kg)[0];
   const summary = !actions.length || !top || top.kg === 0 ? t.none : t.summary(t.src[top.id]);
-  const acts = pickRecommended(actions).map((a) => {
-    const [why, steps, timing] = t.act[a.id];
-    return { id: a.id, why, steps, timing };
-  });
+  const acts = pickRecommended(actions).map((a) => templateAction(a.id, lang));
   const weather_note = weather?.ok ? (weather.next48hRainMm >= 5 ? t.rain(weather.next48hRainMm) : t.dry) : "";
   const market_note = market ? t.market(market) : "";
   return { summary, actions: acts, weather_note, market_note, voice_script: [summary, ...acts.map((a) => a.why)].join(" ") };

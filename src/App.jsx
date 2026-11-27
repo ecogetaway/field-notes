@@ -172,7 +172,7 @@ export default function App() {
   );
 }
 
-function Result({ r, t, lang }) {
+export function Result({ r, t, lang }) {
   const { footprint: f, actions, savings, savingsAll, weather, market, advice } = r;
   const byId = Object.fromEntries(actions.map((a) => [a.id, a]));
   const max = Math.max(1, ...f.sources.map((s) => s.kg));

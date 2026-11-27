@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { computeFootprint, candidateActions, combinedSavings, pickRecommended } from "../src/lib/carbon.js";
-import { templateAdvice, buildAdvisorInput } from "../server/advisor.js";
+import { templateAdvice, buildAdvisorInput, enforceWater } from "../server/advisor.js";
 import { DISTRICTS, CROPS } from "../src/lib/mp.js";
 
 // The farm that ?demo submits: the form defaults (Indore, wheat, burning on).
@@ -28,6 +28,11 @@ for (const districtId of ["indore", "vidisha"]) {
     assert.ok(advice.actions.some((a) => a.id === "sprinkler_or_drip"), "sprinkler is recommended");
     assert.ok(savings.waterSavedLitres > 0, "headline shows water");
     assert.equal(advice.actions.length, 3);
+    // Exact headline: solar + sprinkler clear all diesel (536 kg, Rs 18,000) + no burning (414 kg)
+    assert.equal(savings.co2eSavedKg, 950);
+    assert.equal(savings.rsSaved, 18000);
+    assert.equal(savings.waterSavedLitres, 2125000);
+    assert.equal(savings.pctCut, 32);
   });
 }
 
@@ -70,4 +75,19 @@ test("cards are 'on its own' savings: their sum can exceed the combined total", 
   const together = combinedSavings(farm, pair.map((a) => a.id)).co2eSavedKg;
   assert.ok(sum > together, `${sum} > ${together}`); // why the UI says not to add cards
   assert.equal(together, 536);
+});
+
+test("AI mode: the server adds the water step if the model leaves it out", () => {
+  const farm = { ...demoFarm, districtId: "vidisha" };
+  const actions = candidateActions(farm);
+  const aiPicks = [{ id: "solar_pump", why: "x", steps: [], timing: "y" }, { id: "stop_residue_burning", why: "x", steps: [], timing: "y" }, { id: "soil_test_split_urea", why: "x", steps: [], timing: "y" }];
+  const out = enforceWater(aiPicks, actions, "hi");
+  assert.deepEqual(out.map((a) => a.id), ["solar_pump", "stop_residue_burning", "sprinkler_or_drip"]);
+  assert.ok(out[2].why.length > 0, "template text filled in");
+  // Already included: unchanged. Fewer than 3: appended.
+  assert.equal(enforceWater(out, actions, "hi"), out);
+  assert.deepEqual(enforceWater(aiPicks.slice(0, 1), actions, "en").map((a) => a.id), ["solar_pump", "sprinkler_or_drip"]);
+  // No water action available (rain-fed): unchanged.
+  const rainfed = candidateActions({ ...farm, pump: "rainfed" });
+  assert.equal(enforceWater(aiPicks, rainfed, "hi"), aiPicks);
 });
