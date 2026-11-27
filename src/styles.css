@@ -92,3 +92,4 @@ input.filled, select.filled { border-color: var(--green-2); background: #e8f3ec;
 .stat strong { font-size: 1.7rem; line-height: 1.2; }
 .stat span { font-size: 0.95rem; }
 .stat em { font-style: normal; font-size: 0.85rem; color: #d6eadc; }
+.all-options { margin: 10px 0 4px; font-weight: 600; }

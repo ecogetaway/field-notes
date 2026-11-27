@@ -173,7 +173,7 @@ export default function App() {
 }
 
 function Result({ r, t, lang }) {
-  const { footprint: f, actions, savings, weather, market, advice } = r;
+  const { footprint: f, actions, savings, savingsAll, weather, market, advice } = r;
   const byId = Object.fromEntries(actions.map((a) => [a.id, a]));
   const max = Math.max(1, ...f.sources.map((s) => s.kg));
 
@@ -187,6 +187,15 @@ function Result({ r, t, lang }) {
             {savings.rsSaved > 0 && <div className="stat"><strong>₹{fmt(savings.rsSaved, lang)}</strong><span>{t.rsSavedLabel}</span></div>}
             {savings.waterSavedLitres > 0 && <div className="stat"><strong>{fmtWater(savings.waterSavedLitres, lang, t)}</strong><span>{t.waterSavedLabel}</span></div>}
           </div>
+          {savingsAll && savingsAll.actionIds.length > savings.actionIds.length && (
+            <p className="all-options">
+              {t.allOptions([
+                `${fmt(savingsAll.co2eSavedKg, lang)} ${t.co2Saved} (${savingsAll.pctCut}%)`,
+                savingsAll.rsSaved > 0 ? `₹${fmt(savingsAll.rsSaved, lang)}` : null,
+                savingsAll.waterSavedLitres > 0 ? `💧 ${fmtWater(savingsAll.waterSavedLitres, lang, t)}` : null,
+              ].filter(Boolean).join(" · "))}
+            </p>
+          )}
           <p className="hint">{t.combinedNote}</p>
         </div>
       )}

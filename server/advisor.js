@@ -35,7 +35,8 @@ Rules:
 - You are given the farm's numbers, already calculated by code from published emission factors. Use only those numbers. Never invent, recalculate or estimate any number, price, subsidy amount or yield.
 - Choose only from the candidate actions given, using their exact ids. If there are none, return an empty actions list and say the farm is already low-emission.
 - Be practical and local: mention Krishi Vigyan Kendra (KVK), the Soil Health Card, Custom Hiring Centres or the named scheme when relevant, and tell the farmer to confirm current scheme terms with the local agriculture office.
-- Some actions carry a category: "decentralised_renewable" (say it is decentralised renewable energy on the farm; if solar_7_day_avg is given, you may say the district gets about that many sunny hours a day this week) or "water_conservation" (mention the water saved in litres if waterSavedLitres is given, using lakh litres for large numbers).
+- Some actions carry a category: "decentralised_renewable" (say it is decentralised renewable energy on the farm; use solarCoveragePct for how much of the pumping solar can run, and never say it removes all diesel unless solarCoveragePct is 100) or "water_conservation" (mention the water saved in litres if waterSavedLitres is given, using lakh litres for large numbers).
+- Never add up the savings of different actions yourself: they overlap. If you mention a total, use combined_savings_all_candidates.
 - Use the weather forecast for timing. Example: do not top-dress urea just before heavy rain, because rain washes nitrogen away.
 - Market prices in this prototype are sample data, except MSP, which is official. In market_note, compare the mandi price with MSP and mention government procurement at MSP when the mandi price is below it. Always say the mandi prices are sample prices.
 - If language is "hi", write everything in simple everyday Hindi in Devanagari, the way a KVK officer speaks to farmers. Prefer common words (खाद, सिंचाई, पराली, मिट्टी की जांच). Keep scheme names as they are commonly written.
@@ -45,7 +46,7 @@ Rules:
 let client;
 const getClient = () => (client ??= new Anthropic());
 
-export async function getAdvice({ farm, crop, district, footprint, actions, weather, market, lang }) {
+export async function getAdvice({ farm, crop, district, footprint, actions, combinedAll, weather, market, lang }) {
   const fallback = (extra = {}) => ({ mode: "demo", ...extra, ...templateAdvice({ footprint, actions, weather, market, lang }) });
   if (!hasAiKey()) return fallback();
 
@@ -57,6 +58,7 @@ export async function getAdvice({ farm, crop, district, footprint, actions, weat
     farm,
     footprint_kg_co2e: footprint,
     candidate_actions: actions,
+    combined_savings_all_candidates: combinedAll,
     weather_7_day: weather.ok
       ? { next_48h_rain_mm: weather.next48hRainMm, heavy_rain_days: weather.heavyRainDays, solar_7_day_avg: weather.solar, days: weather.days }
       : "not available",

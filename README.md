@@ -75,6 +75,7 @@ MIT
 
 | Component | Used for | Licence |
 |---|---|---|
+| [NASA POWER](https://power.larc.nasa.gov/) | Long-term monthly sunshine for solar pump coverage (`src/lib/solar-climatology.js`) | NASA open data (attribution requested) |
 | [Open-Meteo](https://open-meteo.com/) | 7-day weather, sunshine and solar radiation | Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution shown in the app); free API for non-commercial use |
 | [Anthropic API](https://www.anthropic.com/) and [@anthropic-ai/sdk](https://github.com/anthropics/anthropic-sdk-typescript) | AI advice and voice-to-form | API: Anthropic commercial terms; SDK: MIT |
 | [React](https://react.dev/) | User interface | MIT |

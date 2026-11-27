@@ -70,7 +70,7 @@ test("water saved: 5 acres wheat, 30% of 350 mm", () => {
   assert.equal(acts.find((a) => a.id === "solar_pump").category, "decentralised_renewable");
 });
 
-import { combinedSavings, solarCoverage } from "../src/lib/carbon.js";
+import { combinedSavings, solarCoverage, seasonalPeakSunHrs } from "../src/lib/carbon.js";
 test("combined savings come from one re-run, not a sum of cards", () => {
   const farm = { ...wheatFarm, cropId: "wheat" };
   const acts = candidateActions(farm);
@@ -88,15 +88,49 @@ test("combined savings come from one re-run, not a sum of cards", () => {
   assert.equal(two.pctCut, 26);
 });
 
-test("solar saving scales with sunshine coverage", () => {
-  const farm = { ...wheatFarm, cropId: "wheat" }; // 200 L diesel = 200 pump hours
-  // Plenty of sun: 4.5 h x 120 days x 0.5 = 270 h >= 200 h -> full saving
-  const full = solarCoverage(farm, { avgPeakSunHrs: 4.5 });
-  assert.equal(full.share, 1);
-  assert.equal(candidateActions(farm, { solar: { avgPeakSunHrs: 4.5 } }).find((a) => a.id === "solar_pump").co2eSavedKg, 536);
-  // Little sun: 2 h x 120 x 0.5 = 120 h of 200 h -> 60% of diesel replaced
-  const part = candidateActions(farm, { solar: { avgPeakSunHrs: 2 } }).find((a) => a.id === "solar_pump");
-  assert.equal(part.solarCoveragePct, 60);
-  assert.equal(part.co2eSavedKg, Math.round(536 * 0.6));
-  assert.equal(part.coverageFromWeather, true);
+test("seasonal sunshine: NASA data averaged over irrigation months", () => {
+  // Vidisha wheat, Nov-Mar: 4.53, 4.17, 4.31, 5.29, 6.31 -> 4.92 (from solar-climatology.js)
+  const p = seasonalPeakSunHrs("vidisha", "wheat");
+  assert.ok(p > 4.5 && p < 5.5, String(p));
+  assert.equal(seasonalPeakSunHrs("nowhere", "wheat"), null);
+});
+
+test("solar coverage per irrigation: 200 L over 5 irrigations = 40 h each", () => {
+  const farm = { ...wheatFarm, cropId: "wheat" };
+  // 4 peak sun h x 7 days = 28 h per irrigation; need 40 -> 70%
+  const c = solarCoverage(farm, 4);
+  assert.equal(c.hoursPerIrrigation, 40);
+  assert.equal(c.solarHoursPerIrrigation, 28);
+  assert.equal(Math.round(c.share * 100), 70);
+  const act = candidateActions(farm, { seasonalPeakSunHrs: 4 }).find((a) => a.id === "solar_pump");
+  assert.equal(act.solarCoveragePct, 70);
+  assert.ok(Math.abs(act.co2eSavedKg - 536 * 0.7) <= 1, String(act.co2eSavedKg)); // totals are rounded separately
+});
+
+test("shared pump-hour budget: sprinkler shortens hours, so the sun covers all of it", () => {
+  const farm = { ...wheatFarm, cropId: "wheat" };
+  // Sprinkler: 140 h -> 28 h per irrigation; 4 h x 7 = 28 -> 100%: all diesel gone
+  const c = combinedSavings(farm, ["sprinkler_or_drip", "solar_pump"], { seasonalPeakSunHrs: 4 });
+  assert.equal(c.co2eSavedKg, 536);
+  assert.equal(c.rsSaved, 18000);
+  // Less sun (3 h): 21 of 28 h per irrigation -> 75% of the remaining 140 L replaced; 35 L left
+  const p = combinedSavings(farm, ["sprinkler_or_drip", "solar_pump"], { seasonalPeakSunHrs: 3 });
+  assert.ok(Math.abs(p.co2eSavedKg - (536 - 35 * 2.68)) <= 1, String(p.co2eSavedKg));
+  assert.equal(p.rsSaved, 18000 - 35 * 90);
+});
+
+test("missing sunshine is a labelled fallback; zero sunshine covers nothing", () => {
+  const farm = { ...wheatFarm, cropId: "wheat" }; // no districtId
+  const none = solarCoverage(farm);
+  assert.equal(none.share, 1); assert.equal(none.fallback, true);
+  const zero = solarCoverage(farm, 0);
+  assert.equal(zero.share, 0); assert.equal(zero.fallback, false);
+  assert.equal(candidateActions(farm, { seasonalPeakSunHrs: 0 }).find((a) => a.id === "solar_pump").co2eSavedKg, 0);
+});
+
+test("real district: Vidisha wheat, 200 L diesel", () => {
+  const farm = { ...wheatFarm, cropId: "wheat", districtId: "vidisha" };
+  const act = candidateActions(farm).find((a) => a.id === "solar_pump");
+  assert.equal(act.coverageFallback, false);
+  assert.ok(act.solarCoveragePct > 70 && act.solarCoveragePct < 100, String(act.solarCoveragePct));
 });

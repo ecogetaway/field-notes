@@ -2,6 +2,7 @@
 // The AI never computes these numbers; it only explains them.
 
 import { GWP, NITROGEN, FERTILISERS, UREA_CO2, ENERGY, RESIDUE_BURNING, PRICES, ACTION_ASSUMPTIONS, IRRIGATION_DEPTH_MM, SQ_M_PER_ACRE, SOLAR_PUMP } from "./factors.js";
+import { PEAK_SUN_HRS_BY_MONTH } from "./solar-climatology.js";
 
 // Litres of water saved per season by moving from flood to sprinkler or drip.
 export function waterSavedLitres(acres, cropId) {
@@ -77,17 +78,37 @@ export function computeFootprint(farm) {
   };
 }
 
-// Solar pump coverage: share of the season's pumping that sunshine can supply.
-// solar = { avgPeakSunHrs } from Open-Meteo; without it we assume full coverage.
-export function solarCoverage(farm, solar) {
-  const litres = Number(farm.dieselLitres) || 0;
-  const pumpHours = litres / SOLAR_PUMP.dieselLitresPerPumpHour.value;
-  const days = SOLAR_PUMP.seasonDays.value[farm.cropId] ?? 100;
-  if (!solar || !(solar.avgPeakSunHrs > 0) || pumpHours <= 0) {
-    return { share: 1, pumpHours: round(pumpHours), solarHours: null, basedOnWeather: false };
+// Seasonal sunshine for a district and crop: NASA POWER long-term average
+// peak sun hours, averaged over the crop's irrigation months.
+export function seasonalPeakSunHrs(districtId, cropId) {
+  const months = PEAK_SUN_HRS_BY_MONTH[districtId];
+  const irr = SOLAR_PUMP.irrigationMonths.value[cropId];
+  if (!months || !irr) return null;
+  return round(irr.reduce((s, m) => s + months[m - 1], 0) / irr.length, 2);
+}
+
+/**
+ * Solar pump coverage: share of the farm's pumping the sun can supply.
+ * One shared pump-hour budget: hours come from the diesel the farmer reports
+ * (after any sprinkler cut), split across the crop's irrigations. Each irrigation
+ * can use up to SOLAR_PUMP.windowDays days of seasonal sunshine.
+ * @param {object} farm  needs dieselLitres, cropId, districtId
+ * @param {number} [peakOverride] seasonal peak sun hours (tests only)
+ */
+export function solarCoverage(farm, peakOverride) {
+  const pumpHours = (Number(farm.dieselLitres) || 0) / SOLAR_PUMP.dieselLitresPerPumpHour.value;
+  const irrigations = SOLAR_PUMP.irrigationsPerSeason.value[farm.cropId] ?? 1;
+  const windowDays = SOLAR_PUMP.windowDays.value;
+  const peak = Number.isFinite(peakOverride) ? peakOverride : seasonalPeakSunHrs(farm.districtId, farm.cropId);
+  const base = { pumpHours: round(pumpHours), irrigations, windowDays, hoursPerIrrigation: round(pumpHours / irrigations, 1) };
+  if (!Number.isFinite(peak)) {
+    // No sunshine data: assume full coverage and label it as a fallback.
+    return { ...base, share: 1, peakSunHrs: null, solarHoursPerIrrigation: null, fallback: true };
   }
-  const solarHours = solar.avgPeakSunHrs * days * SOLAR_PUMP.usableDayShare.value;
-  return { share: Math.min(1, solarHours / pumpHours), pumpHours: round(pumpHours), solarHours: round(solarHours), basedOnWeather: true };
+  const solarPerIrrigation = Math.max(0, peak) * windowDays;
+  const need = pumpHours / irrigations;
+  const share = need <= 0 ? 1 : Math.min(1, solarPerIrrigation / need);
+  return { ...base, share, peakSunHrs: peak, solarHoursPerIrrigation: round(solarPerIrrigation, 1), fallback: false };
 }
 
 // Each action is a change to the farm inputs. Applying several in order gives
@@ -96,7 +117,9 @@ const ACTION_CHANGES = {
   soil_test_split_urea: (f) => ({ ...f, ureaKgPerAcre: (Number(f.ureaKgPerAcre) || 0) * (1 - ACTION_ASSUMPTIONS.ureaCutWithSoilTest.value) }),
   stop_residue_burning: (f) => ({ ...f, burnsResidue: false }),
   solar_pump: (f, ctx) => {
-    const share = ctx.coverage.share;
+    // Coverage is worked out on the pumping that is left at this point,
+    // so a sprinkler that shortens the schedule lets the sun cover more.
+    const share = solarCoverage(f, ctx.peak).share;
     const left = (Number(f.dieselLitres) || 0) * (1 - share);
     return share >= 1 ? { ...f, pump: "solar", dieselLitres: 0 } : { ...f, dieselLitres: left };
   },
@@ -105,7 +128,7 @@ const ACTION_CHANGES = {
     return { ...f, dieselLitres: (Number(f.dieselLitres) || 0) * (1 - cut), electricKwh: (Number(f.electricKwh) || 0) * (1 - cut) };
   },
 };
-const ORDER = ["soil_test_split_urea", "stop_residue_burning", "solar_pump", "sprinkler_or_drip"];
+const ORDER = ["soil_test_split_urea", "stop_residue_burning", "sprinkler_or_drip", "solar_pump"];
 
 /**
  * Candidate actions, each priced by re-running the calculator with changed inputs.
@@ -114,7 +137,7 @@ const ORDER = ["soil_test_split_urea", "stop_residue_burning", "solar_pump", "sp
  */
 export function candidateActions(farm, opts = {}) {
   const base = computeFootprint(farm);
-  const ctx = { coverage: solarCoverage(farm, opts.solar) };
+  const ctx = { peak: opts.seasonalPeakSunHrs, coverage: solarCoverage(farm, opts.seasonalPeakSunHrs) };
   const actions = [];
   const diff = (id) => {
     const after = computeFootprint(ACTION_CHANGES[id](farm, ctx));
@@ -147,12 +170,18 @@ export function candidateActions(farm, opts = {}) {
       category: "decentralised_renewable",
       solarCoveragePct: Math.round(ctx.coverage.share * 100),
       pumpHours: ctx.coverage.pumpHours,
-      solarHours: ctx.coverage.solarHours,
-      coverageFromWeather: ctx.coverage.basedOnWeather,
+      coverageFallback: ctx.coverage.fallback,
+      seasonalPeakSunHrs: ctx.coverage.peakSunHrs,
+      irrigations: ctx.coverage.irrigations,
+      hoursPerIrrigation: ctx.coverage.hoursPerIrrigation,
+      solarHoursPerIrrigation: ctx.coverage.solarHoursPerIrrigation,
+      windowDays: ctx.coverage.windowDays,
       assumptions: [
-        "Saving counts diesel cost only; it excludes the cost of the solar pump and any subsidy.",
+        "Saving counts diesel cost only; it excludes the cost of the solar pump and any subsidy. Solar replaces diesel only for the share of pumping the sun can cover.",
         SOLAR_PUMP.dieselLitresPerPumpHour.source,
-        SOLAR_PUMP.usableDayShare.source,
+        SOLAR_PUMP.irrigationsPerSeason.source,
+        SOLAR_PUMP.windowDays.source,
+        SOLAR_PUMP.seasonalSunSource,
       ],
       scheme: "PM-KUSUM Component B (standalone solar pumps)",
     });
@@ -179,7 +208,7 @@ export function candidateActions(farm, opts = {}) {
  */
 export function combinedSavings(farm, actionIds, opts = {}) {
   const base = computeFootprint(farm);
-  const ctx = { coverage: solarCoverage(farm, opts.solar) };
+  const ctx = { peak: opts.seasonalPeakSunHrs, coverage: solarCoverage(farm, opts.seasonalPeakSunHrs) };
   const ids = ORDER.filter((id) => actionIds.includes(id));
   let changed = { ...farm };
   for (const id of ids) changed = ACTION_CHANGES[id](changed, ctx);

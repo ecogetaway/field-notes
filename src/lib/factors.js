@@ -95,11 +95,20 @@ export const SOLAR_PUMP = {
     assumption: true,
     source: "Our assumption: a typical 5 HP diesel irrigation pump burns about 1 litre of diesel an hour.",
   },
-  seasonDays: { value: { wheat: 120, chana: 100, soybean: 100, maize: 100 }, assumption: true, source: "Typical crop season length in Madhya Pradesh." },
-  usableDayShare: {
-    value: 0.5,
+  irrigationsPerSeason: {
+    value: { wheat: 5, chana: 2, soybean: 1, maize: 1 },
     assumption: true,
-    source: "Our assumption: about half the days in a season fall in irrigation windows when the pump can be used.",
+    source: "Usual irrigation counts in Madhya Pradesh: wheat 4-5, chana 1-2, kharif soybean and maize about 1 protective irrigation (same schedule as the water estimate).",
   },
+  irrigationMonths: {
+    value: { wheat: [11, 12, 1, 2, 3], chana: [11, 12, 1, 2], soybean: [8, 9], maize: [8, 9] },
+    source: "Months in which these crops are usually irrigated in Madhya Pradesh.",
+  },
+  windowDays: {
+    value: 7,
+    assumption: true,
+    source: "Our assumption: one irrigation can be spread over up to 7 days by watering the field plot by plot.",
+  },
+  seasonalSunSource: "NASA POWER climatology (2001-2025), average for the crop's irrigation months.",
   // A solar pump sized like the diesel pump runs at full power for about one hour per peak sun hour.
 };

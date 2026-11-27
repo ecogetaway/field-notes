@@ -60,16 +60,16 @@ app.post("/api/advise", async (req, res) => {
   const crop = CROPS[cropId];
   // Numbers are always computed here on the server, never taken from the client or the AI.
   const weather = await getForecast(district.lat, district.lon);
-  const solar = weather.ok ? weather.solar : undefined;
-  const farmWithCrop = { ...farm, cropId };
+  const farmWithCrop = { ...farm, cropId, districtId };
   const footprint = computeFootprint(farm);
-  const actions = candidateActions(farmWithCrop, { solar });
+  const actions = candidateActions(farmWithCrop);
   const market = samplePrices(cropId, district);
-  const advice = await getAdvice({ farm, crop, district, footprint, actions, weather, market, lang });
+  const savingsAll = combinedSavings(farmWithCrop, actions.map((a) => a.id));
+  const advice = await getAdvice({ farm, crop, district, footprint, actions, combinedAll: savingsAll, weather, market, lang });
   // Headline: what the recommended actions save together, from one combined re-run.
-  const savings = combinedSavings(farmWithCrop, advice.actions.map((a) => a.id), { solar });
+  const savings = combinedSavings(farmWithCrop, advice.actions.map((a) => a.id));
 
-  res.json({ footprint, actions, savings, weather, market, advice });
+  res.json({ footprint, actions, savings, savingsAll, weather, market, advice });
 });
 
 const VoiceRequest = z.object({ text: z.string().trim().min(1).max(1000), lang: z.enum(["hi", "en"]).default("hi") });

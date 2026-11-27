@@ -41,12 +41,12 @@ A 5-acre wheat farm in Vidisha using 100 kg urea and 50 kg DAP per acre, a diese
 
 | Action | kg CO₂e saved | Rupees saved per season |
 |---|---|---|
-| Solar pump (PM-KUSUM): decentralised renewable energy | 536 | ₹18,000 diesel (pump cost not included) |
+| Solar pump (PM-KUSUM): decentralised renewable energy | 462 | ₹15,498 diesel (pump cost not included). Seasonal sun (NASA) covers about 86% of the pumping |
 | Stop burning stubble | 414 | Not counted (gains are cleaner air and soil nutrients) |
 | Soil test + split urea (20% less) | 345 | ₹592 |
 | Sprinkler or drip instead of flood: water conservation | 161 | ₹5,400 diesel, plus about **21 lakh litres of water** saved |
 
-The two low-cost actions alone (no burning, soil-test urea) cut this farm's footprint by **759 kg CO₂e a season, about 26%**.
+The two low-cost actions alone (no burning, soil-test urea) cut this farm's footprint by **759 kg CO₂e a season, about 26%**. All four actions together cut **1,295 kg (44%)**, save about ₹18,600 on fertiliser and fuel and about 21 lakh litres of water. With sprinkler or drip, the shorter pumping schedule lets the sun cover all of it. The app counts the actions together in one calculation, so overlapping savings are not double counted.
 
 ## Scale (illustrative, not a forecast)
 
@@ -65,7 +65,7 @@ Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census
 
 - Per-acre straw, flood-irrigation water per crop, and the 20% urea and 30% water/pumping cuts are planning estimates, not field measurements.
 - The grid electricity factor needs checking against the latest CEA database (**VERIFY**).
-- Solar pump savings exclude the pump's cost and subsidy.
+- Solar pump savings exclude the pump's cost and subsidy. Solar coverage uses NASA POWER long-term sunshine for the crop's irrigation months, about 1 litre of diesel per pump hour, the usual irrigation count, and each irrigation spread over up to 7 days (all labelled assumptions).
 - The prototype covers 4 crops and 15 districts.
 
 ## Next 12 months (if we are selected)
