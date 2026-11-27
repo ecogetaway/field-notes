@@ -5,6 +5,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { pickRecommended } from "../src/lib/carbon.js";
 
 const MODEL = "claude-opus-5-5";
 
@@ -36,21 +37,17 @@ Rules:
 - Choose only from the candidate actions given, using their exact ids. If there are none, return an empty actions list and say the farm is already low-emission.
 - Be practical and local: mention Krishi Vigyan Kendra (KVK), the Soil Health Card, Custom Hiring Centres or the named scheme when relevant, and tell the farmer to confirm current scheme terms with the local agriculture office.
 - Some actions carry a category: "decentralised_renewable" (say it is decentralised renewable energy on the farm; use solarCoveragePct for how much of the pumping solar can run, and never say it removes all diesel unless solarCoveragePct is 100) or "water_conservation" (mention the water saved in litres if waterSavedLitres is given, using lakh litres for large numbers).
-- Never add up the savings of different actions yourself: they overlap. If you mention a total, use combined_savings_all_candidates.
+- If an action with category "water_conservation" is in the candidates, include it among your picks.
+- Never state a total or add up the savings of different actions: they overlap, and the app shows the combined total itself.
 - Use the weather forecast for timing. Example: do not top-dress urea just before heavy rain, because rain washes nitrogen away.
 - Market prices in this prototype are sample data, except MSP, which is official. In market_note, compare the mandi price with MSP and mention government procurement at MSP when the mandi price is below it. Always say the mandi prices are sample prices.
 - If language is "hi", write everything in simple everyday Hindi in Devanagari, the way a KVK officer speaks to farmers. Prefer common words (खाद, सिंचाई, पराली, मिट्टी की जांच). Keep scheme names as they are commonly written.
 - If language is "en", write plain simple English.
 - Be respectful and short. No lectures about climate change.`;
 
-let client;
-const getClient = () => (client ??= new Anthropic());
-
-export async function getAdvice({ farm, crop, district, footprint, actions, combinedAll, weather, market, lang }) {
-  const fallback = (extra = {}) => ({ mode: "demo", ...extra, ...templateAdvice({ footprint, actions, weather, market, lang }) });
-  if (!hasAiKey()) return fallback();
-
-  const input = {
+// Exactly what the AI sees. Kept separate so tests can check it.
+export function buildAdvisorInput({ farm, crop, district, footprint, actions, weather, market, lang }) {
+  return {
     language: lang,
     district: district.en,
     crop: crop.en,
@@ -58,7 +55,6 @@ export async function getAdvice({ farm, crop, district, footprint, actions, comb
     farm,
     footprint_kg_co2e: footprint,
     candidate_actions: actions,
-    combined_savings_all_candidates: combinedAll,
     weather_7_day: weather.ok
       ? { next_48h_rain_mm: weather.next48hRainMm, heavy_rain_days: weather.heavyRainDays, solar_7_day_avg: weather.solar, days: weather.days }
       : "not available",
@@ -66,6 +62,16 @@ export async function getAdvice({ farm, crop, district, footprint, actions, comb
       ? { mandi: market.mandi, msp_rs_per_quintal: market.mspRs, today_modal_rs: market.todayModalRs, vs_msp_rs: market.vsMspRs, change_7d_pct: market.changePct7d, trend: market.trend, note: "Mandi prices are sample data; MSP is official." }
       : "not available",
   };
+}
+
+let client;
+const getClient = () => (client ??= new Anthropic());
+
+export async function getAdvice({ farm, crop, district, footprint, actions, weather, market, lang }) {
+  const fallback = (extra = {}) => ({ mode: "demo", ...extra, ...templateAdvice({ footprint, actions, weather, market, lang }) });
+  if (!hasAiKey()) return fallback();
+
+  const input = buildAdvisorInput({ farm, crop, district, footprint, actions, weather, market, lang });
 
   try {
     const response = await getClient().beta.messages.parse({
@@ -134,7 +140,7 @@ export function templateAdvice({ footprint, actions, weather, market, lang }) {
   const t = T[lang] || T.en;
   const top = [...footprint.sources].sort((a, b) => b.kg - a.kg)[0];
   const summary = !actions.length || !top || top.kg === 0 ? t.none : t.summary(t.src[top.id]);
-  const acts = actions.slice(0, 3).map((a) => {
+  const acts = pickRecommended(actions).map((a) => {
     const [why, steps, timing] = t.act[a.id];
     return { id: a.id, why, steps, timing };
   });

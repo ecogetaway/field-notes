@@ -242,7 +242,7 @@ function Result({ r, t, lang }) {
                     {t.water}: <strong>{fmtWater(n.waterSavedLitres, lang, t)}</strong> {t.perSeasonShort}
                   </p>
                 )}
-                {a.id === "solar_pump" && weather?.solar && <p className="sun">☀️ {t.sunLine(weather.solar)} {t.coverage(n)}</p>}
+                {a.id === "solar_pump" && <p className="sun">☀️ {weather?.ok && weather.solar ? `${t.sunLine(weather.solar)} ` : ""}{t.coverage(n)}</p>}
                 <p>{a.why}</p>
                 {a.steps?.length > 0 && <ul>{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
                 <p className="meta"><b>{t.when}:</b> {a.timing}</p>

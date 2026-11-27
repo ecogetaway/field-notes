@@ -65,7 +65,7 @@ app.post("/api/advise", async (req, res) => {
   const actions = candidateActions(farmWithCrop);
   const market = samplePrices(cropId, district);
   const savingsAll = combinedSavings(farmWithCrop, actions.map((a) => a.id));
-  const advice = await getAdvice({ farm, crop, district, footprint, actions, combinedAll: savingsAll, weather, market, lang });
+  const advice = await getAdvice({ farm, crop, district, footprint, actions, weather, market, lang });
   // Headline: what the recommended actions save together, from one combined re-run.
   const savings = combinedSavings(farmWithCrop, advice.actions.map((a) => a.id));
 

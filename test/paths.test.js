@@ -1,0 +1,73 @@
+// Tests for what a user actually sees on the main paths (review round 2).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { computeFootprint, candidateActions, combinedSavings, pickRecommended } from "../src/lib/carbon.js";
+import { templateAdvice, buildAdvisorInput } from "../server/advisor.js";
+import { DISTRICTS, CROPS } from "../src/lib/mp.js";
+
+// The farm that ?demo submits: the form defaults (Indore, wheat, burning on).
+const demoFarm = {
+  acres: 5, ureaKgPerAcre: CROPS.wheat.ureaKgPerAcre, dapKgPerAcre: CROPS.wheat.dapKgPerAcre,
+  pump: "diesel", dieselLitres: 200, electricKwh: 0, irrigation: "flood", burnsResidue: true,
+  cropId: "wheat",
+};
+
+// Same steps as server/index.js for a demo-mode request.
+function demoResponse(districtId) {
+  const farm = { ...demoFarm, districtId };
+  const footprint = computeFootprint(farm);
+  const actions = candidateActions(farm);
+  const advice = templateAdvice({ footprint, actions, weather: { ok: false }, market: null, lang: "hi" });
+  const savings = combinedSavings(farm, advice.actions.map((a) => a.id));
+  return { footprint, actions, advice, savings };
+}
+
+for (const districtId of ["indore", "vidisha"]) {
+  test(`?demo headline includes water saved (${districtId})`, () => {
+    const { advice, savings } = demoResponse(districtId);
+    assert.ok(advice.actions.some((a) => a.id === "sprinkler_or_drip"), "sprinkler is recommended");
+    assert.ok(savings.waterSavedLitres > 0, "headline shows water");
+    assert.equal(advice.actions.length, 3);
+  });
+}
+
+test("headline equals the combined total of exactly the recommended steps", () => {
+  const { advice, savings } = demoResponse("vidisha");
+  assert.deepEqual(new Set(savings.actionIds), new Set(advice.actions.map((a) => a.id)));
+});
+
+test("pickRecommended keeps the top saver and swaps the last pick for water", () => {
+  const acts = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "w", category: "water_conservation" }];
+  assert.deepEqual(pickRecommended(acts).map((a) => a.id), ["a", "b", "w"]);
+  assert.deepEqual(pickRecommended(acts.slice(0, 3)).map((a) => a.id), ["a", "b", "c"]);
+});
+
+test("the AI sees per-action numbers only, never a combined total", () => {
+  const farm = { ...demoFarm, districtId: "vidisha" };
+  const input = buildAdvisorInput({
+    farm, crop: CROPS.wheat, district: DISTRICTS.find((d) => d.id === "vidisha"),
+    footprint: computeFootprint(farm), actions: candidateActions(farm),
+    weather: { ok: false }, market: null, lang: "hi",
+  });
+  const text = JSON.stringify(input);
+  assert.ok(!/combined|savingsAll|total_saved/i.test(text), "no totals given to the AI");
+  assert.ok(Array.isArray(input.candidate_actions));
+});
+
+test("solar coverage does not depend on the weather forecast", () => {
+  const farm = { ...demoFarm, districtId: "vidisha" };
+  const solar = candidateActions(farm).find((a) => a.id === "solar_pump");
+  assert.equal(solar.coverageFallback, false);
+  assert.ok(solar.seasonalPeakSunHrs > 0);
+  assert.ok(solar.solarCoveragePct > 0);
+});
+
+test("cards are 'on its own' savings: their sum can exceed the combined total", () => {
+  const farm = { ...demoFarm, districtId: "vidisha" };
+  const acts = candidateActions(farm);
+  const pair = acts.filter((a) => ["solar_pump", "sprinkler_or_drip"].includes(a.id));
+  const sum = pair.reduce((s, a) => s + a.co2eSavedKg, 0);
+  const together = combinedSavings(farm, pair.map((a) => a.id)).co2eSavedKg;
+  assert.ok(sum > together, `${sum} > ${together}`); // why the UI says not to add cards
+  assert.equal(together, 536);
+});
