@@ -11,11 +11,12 @@ const fmtWater = (l, lang, t) =>
 
 
 export default function App() {
-  const [lang, setLang] = useState("hi");
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  const [lang, setLang] = useState(params.get("lang") === "en" ? "en" : "hi");
   const t = STRINGS[lang];
   useEffect(() => { document.documentElement.lang = lang; document.title = t.appName; }, [lang, t.appName]);
 
-  const [districtId, setDistrictId] = useState("indore");
+  const [districtId, setDistrictId] = useState(DISTRICTS.some((d) => d.id === params.get("district")) ? params.get("district") : "indore");
   const [cropId, setCropId] = useState("wheat");
   const [farm, setFarm] = useState({
     acres: 5, ureaKgPerAcre: CROPS.wheat.ureaKgPerAcre, dapKgPerAcre: CROPS.wheat.dapKgPerAcre,
@@ -44,8 +45,14 @@ export default function App() {
   };
   const hl = (k) => (filled.has(k) ? "filled" : undefined);
 
+  // ?demo runs the sample farm straight away (for judges and the demo video).
+  useEffect(() => {
+    if (params.has("demo")) submit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   async function submit(e) {
-    e.preventDefault();
+    e?.preventDefault();
     setStatus("loading");
     try {
       const res = await fetch("/api/advise", {
@@ -215,6 +222,7 @@ function Result({ r, t, lang }) {
                     {t.water}: <strong>{fmtWater(n.waterSavedLitres, lang, t)}</strong> {t.perSeasonShort}
                   </p>
                 )}
+                {a.id === "solar_pump" && weather?.solar && <p className="sun">☀️ {t.sunLine(weather.solar)}</p>}
                 <p>{a.why}</p>
                 {a.steps?.length > 0 && <ul>{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
                 <p className="meta"><b>{t.when}:</b> {a.timing}</p>
@@ -283,7 +291,9 @@ function Result({ r, t, lang }) {
               </li>
             ))}
           </ul>
-          <p className="hint">Open-Meteo</p>
+          <p className="hint">
+            {t.weatherCredit} <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
+          </p>
         </div>
       )}
 

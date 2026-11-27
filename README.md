@@ -70,3 +70,17 @@ submission/          Build 2036 submission documents
 ## Licence
 
 MIT
+
+## Credits and licences
+
+| Component | Used for | Licence |
+|---|---|---|
+| [Open-Meteo](https://open-meteo.com/) | 7-day weather, sunshine and solar radiation | Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (attribution shown in the app); free API for non-commercial use |
+| [Anthropic API](https://www.anthropic.com/) and [@anthropic-ai/sdk](https://github.com/anthropics/anthropic-sdk-typescript) | AI advice and voice-to-form | API: Anthropic commercial terms; SDK: MIT |
+| [React](https://react.dev/) | User interface | MIT |
+| [Vite](https://vite.dev/) | Front-end build | MIT |
+| [Express](https://expressjs.com/) | API server | MIT |
+| [Zod](https://zod.dev/) | Input validation | MIT |
+| IPCC 2006 Guidelines, 2019 Refinement and AR6; CEA CO2 Baseline Database; Govt. of India MSP notices | Emission factors and prices | Public reference data, cited in `src/lib/factors.js` and `server/market.js` |
+
+Mandi prices in this prototype are sample data and are labelled as such in the app.
