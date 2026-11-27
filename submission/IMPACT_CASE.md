@@ -27,6 +27,15 @@ Farmers get scattered advice, rarely in their language, and almost never with th
 - **Primary:** smallholder wheat, soybean, chana and maize farmers in Madhya Pradesh, starting with Malwa (Indore, Ujjain, Dewas) and the Vidisha–Raisen belt.
 - **Secondary:** Krishi Vigyan Kendra staff and FPO coordinators, who can use it with farmers during field visits.
 
+## Why we start in Madhya Pradesh
+
+1. **The biggest stubble-fire problem:** MP had the most wheat stubble fires in India from 1 to 23 April 2026 (25,144), with Vidisha and Ujjain among the worst-hit districts.
+2. **Local numbers that can be checked:** the prototype uses data for 15 MP districts: NASA sunshine, MP crop calendars, irrigation counts, diesel prices and schemes as farmers in MP use them.
+3. **Hindi-speaking farmers:** Hindi-first voice input and advice match how farmers in MP talk and listen.
+4. **A pilot we can run:** one KVK and one FPO in the Indore–Ujjain belt, where the TiE Global Summit 2026 is held.
+
+**How it scales:** now 15 MP districts and 4 crops; next all MP districts and more crops; then the Hindi belt (Rajasthan, Uttar Pradesh, Bihar); later other states and languages. Only the local data changes (district sunshine, crop calendar, prices, language). The carbon calculator and the AI advisor stay the same.
+
 ## What changes for one farmer (worked example)
 
 A 5-acre wheat farm in Vidisha using 100 kg urea and 50 kg DAP per acre, a diesel pump (200 litres per season), flood irrigation, and burning stubble. All numbers are calculated by the app:
@@ -54,6 +63,17 @@ If **10,000 MP wheat farms** like the example took up just the two low-cost acti
 
 Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census figure for MP). The tool is designed so that KVKs and FPOs can reach farmers in groups, not one download at a time.
 
+## Who pays
+
+Free for farmers, always. Possible funding, in order:
+
+- **FPOs and KVKs** use it in field visits; later a paid FPO view that adds up members' savings.
+- **Government programmes:** the state agriculture department as an extension tool that drives PM-KUSUM, PMKSY and Soil Health Card uptake.
+- **CSR and climate funds** pay for district pilots, measured in soil tests taken and fields not burnt.
+- **Later, carbon finance:** FPOs pool members' no-burn and fertiliser savings for carbon-credit projects.
+
+Running cost: the AI costs about ₹15 per farmer per season (3 advice).
+
 ## Why this is credible
 
 - Every number comes from code using published factors (IPCC 2006 and 2019 Refinement, IPCC AR6, CEA). Our own assumptions are shown on screen as assumptions.
@@ -73,3 +93,4 @@ Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census
 1. Pilot with one KVK and one FPO in the Indore–Ujjain area during the 2027 rabi season.
 2. Add WhatsApp and phone-call (IVR) access for farmers without smartphones, and live Agmarknet mandi prices.
 3. Measure real adoption: farmers who got a soil test, and fields not burnt.
+4. Extend to all MP districts, then to other Hindi-belt states (Rajasthan, Uttar Pradesh, Bihar).
