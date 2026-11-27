@@ -87,3 +87,19 @@ export const IRRIGATION_DEPTH_MM = {
 };
 
 export const SQ_M_PER_ACRE = 4046.86;
+
+// Solar pump coverage: can this week's sunshine run the farm's pumping?
+export const SOLAR_PUMP = {
+  dieselLitresPerPumpHour: {
+    value: 1.0,
+    assumption: true,
+    source: "Our assumption: a typical 5 HP diesel irrigation pump burns about 1 litre of diesel an hour.",
+  },
+  seasonDays: { value: { wheat: 120, chana: 100, soybean: 100, maize: 100 }, assumption: true, source: "Typical crop season length in Madhya Pradesh." },
+  usableDayShare: {
+    value: 0.5,
+    assumption: true,
+    source: "Our assumption: about half the days in a season fall in irrigation windows when the pump can be used.",
+  },
+  // A solar pump sized like the diesel pump runs at full power for about one hour per peak sun hour.
+};

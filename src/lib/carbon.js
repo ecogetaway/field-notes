@@ -1,7 +1,7 @@
 // Farm carbon calculator. Pure functions, shared by the browser and the server.
 // The AI never computes these numbers; it only explains them.
 
-import { GWP, NITROGEN, FERTILISERS, UREA_CO2, ENERGY, RESIDUE_BURNING, PRICES, ACTION_ASSUMPTIONS, IRRIGATION_DEPTH_MM, SQ_M_PER_ACRE } from "./factors.js";
+import { GWP, NITROGEN, FERTILISERS, UREA_CO2, ENERGY, RESIDUE_BURNING, PRICES, ACTION_ASSUMPTIONS, IRRIGATION_DEPTH_MM, SQ_M_PER_ACRE, SOLAR_PUMP } from "./factors.js";
 
 // Litres of water saved per season by moving from flood to sprinkler or drip.
 export function waterSavedLitres(acres, cropId) {
@@ -77,23 +77,54 @@ export function computeFootprint(farm) {
   };
 }
 
+// Solar pump coverage: share of the season's pumping that sunshine can supply.
+// solar = { avgPeakSunHrs } from Open-Meteo; without it we assume full coverage.
+export function solarCoverage(farm, solar) {
+  const litres = Number(farm.dieselLitres) || 0;
+  const pumpHours = litres / SOLAR_PUMP.dieselLitresPerPumpHour.value;
+  const days = SOLAR_PUMP.seasonDays.value[farm.cropId] ?? 100;
+  if (!solar || !(solar.avgPeakSunHrs > 0) || pumpHours <= 0) {
+    return { share: 1, pumpHours: round(pumpHours), solarHours: null, basedOnWeather: false };
+  }
+  const solarHours = solar.avgPeakSunHrs * days * SOLAR_PUMP.usableDayShare.value;
+  return { share: Math.min(1, solarHours / pumpHours), pumpHours: round(pumpHours), solarHours: round(solarHours), basedOnWeather: true };
+}
+
+// Each action is a change to the farm inputs. Applying several in order gives
+// the combined effect without double counting (e.g. solar and sprinkler both cut diesel).
+const ACTION_CHANGES = {
+  soil_test_split_urea: (f) => ({ ...f, ureaKgPerAcre: (Number(f.ureaKgPerAcre) || 0) * (1 - ACTION_ASSUMPTIONS.ureaCutWithSoilTest.value) }),
+  stop_residue_burning: (f) => ({ ...f, burnsResidue: false }),
+  solar_pump: (f, ctx) => {
+    const share = ctx.coverage.share;
+    const left = (Number(f.dieselLitres) || 0) * (1 - share);
+    return share >= 1 ? { ...f, pump: "solar", dieselLitres: 0 } : { ...f, dieselLitres: left };
+  },
+  sprinkler_or_drip: (f) => {
+    const cut = ACTION_ASSUMPTIONS.pumpingCutWithSprinkler.value;
+    return { ...f, dieselLitres: (Number(f.dieselLitres) || 0) * (1 - cut), electricKwh: (Number(f.electricKwh) || 0) * (1 - cut) };
+  },
+};
+const ORDER = ["soil_test_split_urea", "stop_residue_burning", "solar_pump", "sprinkler_or_drip"];
+
 /**
  * Candidate actions, each priced by re-running the calculator with changed inputs.
  * Returns only actions that apply to this farm.
+ * @param {object} [opts] { solar: { avgPeakSunHrs } } from the weather forecast
  */
-export function candidateActions(farm) {
+export function candidateActions(farm, opts = {}) {
   const base = computeFootprint(farm);
+  const ctx = { coverage: solarCoverage(farm, opts.solar) };
   const actions = [];
-  const diff = (changed) => {
-    const after = computeFootprint({ ...farm, ...changed });
+  const diff = (id) => {
+    const after = computeFootprint(ACTION_CHANGES[id](farm, ctx));
     return { co2eSavedKg: round(base.totalKg - after.totalKg), rsSaved: round(base.inputCostRs - after.inputCostRs) };
   };
 
   if (base.ureaKg > 0) {
-    const cut = ACTION_ASSUMPTIONS.ureaCutWithSoilTest.value;
     actions.push({
       id: "soil_test_split_urea",
-      ...diff({ ureaKgPerAcre: (Number(farm.ureaKgPerAcre) || 0) * (1 - cut) }),
+      ...diff("soil_test_split_urea"),
       assumptions: [ACTION_ASSUMPTIONS.ureaCutWithSoilTest.source],
       scheme: "Soil Health Card scheme",
     });
@@ -102,7 +133,7 @@ export function candidateActions(farm) {
   if (farm.burnsResidue && base.burnAcres > 0) {
     actions.push({
       id: "stop_residue_burning",
-      ...diff({ burnsResidue: false }),
+      ...diff("stop_residue_burning"),
       assumptions: [RESIDUE_BURNING.residueDryMatterKgPerAcre.source],
       scheme: "Crop residue management machines through Custom Hiring Centres",
       note: "The bigger gain is cleaner air and keeping straw nutrients in the soil; the greenhouse number alone understates it.",
@@ -112,19 +143,26 @@ export function candidateActions(farm) {
   if (farm.pump === "diesel" && Number(farm.dieselLitres) > 0) {
     actions.push({
       id: "solar_pump",
-      ...diff({ pump: "solar", dieselLitres: 0 }),
+      ...diff("solar_pump"),
       category: "decentralised_renewable",
-      assumptions: ["Saving counts diesel cost only; it excludes the cost of the solar pump and any subsidy."],
+      solarCoveragePct: Math.round(ctx.coverage.share * 100),
+      pumpHours: ctx.coverage.pumpHours,
+      solarHours: ctx.coverage.solarHours,
+      coverageFromWeather: ctx.coverage.basedOnWeather,
+      assumptions: [
+        "Saving counts diesel cost only; it excludes the cost of the solar pump and any subsidy.",
+        SOLAR_PUMP.dieselLitresPerPumpHour.source,
+        SOLAR_PUMP.usableDayShare.source,
+      ],
       scheme: "PM-KUSUM Component B (standalone solar pumps)",
     });
   }
 
   const pumped = (farm.pump === "diesel" && Number(farm.dieselLitres) > 0) || (farm.pump === "electric" && Number(farm.electricKwh) > 0);
   if (pumped && farm.irrigation === "flood") {
-    const cut = ACTION_ASSUMPTIONS.pumpingCutWithSprinkler.value;
     actions.push({
       id: "sprinkler_or_drip",
-      ...diff({ dieselLitres: (Number(farm.dieselLitres) || 0) * (1 - cut), electricKwh: (Number(farm.electricKwh) || 0) * (1 - cut) }),
+      ...diff("sprinkler_or_drip"),
       category: "water_conservation",
       waterSavedLitres: waterSavedLitres(base.acres, farm.cropId),
       assumptions: [ACTION_ASSUMPTIONS.pumpingCutWithSprinkler.source, IRRIGATION_DEPTH_MM.source],
@@ -133,4 +171,27 @@ export function candidateActions(farm) {
   }
 
   return actions.sort((a, b) => b.co2eSavedKg - a.co2eSavedKg);
+}
+
+/**
+ * Combined effect of several actions, from ONE re-run of the calculator with
+ * all of them applied together (no double counting).
+ */
+export function combinedSavings(farm, actionIds, opts = {}) {
+  const base = computeFootprint(farm);
+  const ctx = { coverage: solarCoverage(farm, opts.solar) };
+  const ids = ORDER.filter((id) => actionIds.includes(id));
+  let changed = { ...farm };
+  for (const id of ids) changed = ACTION_CHANGES[id](changed, ctx);
+  const after = computeFootprint(changed);
+  const co2eSavedKg = round(base.totalKg - after.totalKg);
+  return {
+    actionIds: ids,
+    co2eSavedKg,
+    rsSaved: round(base.inputCostRs - after.inputCostRs),
+    waterSavedLitres: ids.includes("sprinkler_or_drip") ? waterSavedLitres(base.acres, farm.cropId) : 0,
+    pctCut: base.totalKg ? Math.round((co2eSavedKg / base.totalKg) * 100) : 0,
+    totalBeforeKg: base.totalKg,
+    totalAfterKg: after.totalKg,
+  };
 }

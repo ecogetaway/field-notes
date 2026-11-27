@@ -173,12 +173,23 @@ export default function App() {
 }
 
 function Result({ r, t, lang }) {
-  const { footprint: f, actions, weather, market, advice } = r;
+  const { footprint: f, actions, savings, weather, market, advice } = r;
   const byId = Object.fromEntries(actions.map((a) => [a.id, a]));
   const max = Math.max(1, ...f.sources.map((s) => s.kg));
 
   return (
     <section id="result" tabIndex={-1} aria-live="polite" className="results">
+      {savings && savings.co2eSavedKg > 0 && (
+        <div className="card savings">
+          <h2>{t.savingsTitle}</h2>
+          <div className="save-stats">
+            <div className="stat"><strong>{fmt(savings.co2eSavedKg, lang)}</strong><span>{t.co2Saved}</span><em>{t.ofTotal(savings.pctCut)}</em></div>
+            {savings.rsSaved > 0 && <div className="stat"><strong>₹{fmt(savings.rsSaved, lang)}</strong><span>{t.rsSavedLabel}</span></div>}
+            {savings.waterSavedLitres > 0 && <div className="stat"><strong>{fmtWater(savings.waterSavedLitres, lang, t)}</strong><span>{t.waterSavedLabel}</span></div>}
+          </div>
+          <p className="hint">{t.combinedNote}</p>
+        </div>
+      )}
       <div className="card">
         <h2>{t.resultTitle}</h2>
         <div className="big">
@@ -222,7 +233,7 @@ function Result({ r, t, lang }) {
                     {t.water}: <strong>{fmtWater(n.waterSavedLitres, lang, t)}</strong> {t.perSeasonShort}
                   </p>
                 )}
-                {a.id === "solar_pump" && weather?.solar && <p className="sun">☀️ {t.sunLine(weather.solar)}</p>}
+                {a.id === "solar_pump" && weather?.solar && <p className="sun">☀️ {t.sunLine(weather.solar)} {t.coverage(n)}</p>}
                 <p>{a.why}</p>
                 {a.steps?.length > 0 && <ul>{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
                 <p className="meta"><b>{t.when}:</b> {a.timing}</p>

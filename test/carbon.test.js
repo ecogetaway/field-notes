@@ -69,3 +69,34 @@ test("water saved: 5 acres wheat, 30% of 350 mm", () => {
   assert.equal(spr.category, "water_conservation");
   assert.equal(acts.find((a) => a.id === "solar_pump").category, "decentralised_renewable");
 });
+
+import { combinedSavings, solarCoverage } from "../src/lib/carbon.js";
+test("combined savings come from one re-run, not a sum of cards", () => {
+  const farm = { ...wheatFarm, cropId: "wheat" };
+  const acts = candidateActions(farm);
+  const all = acts.map((a) => a.id);
+  const sum = acts.reduce((s, a) => s + a.co2eSavedKg, 0);
+  const c = combinedSavings(farm, all);
+  // Solar removes all diesel, so sprinkler's diesel saving must not be added again.
+  assert.equal(c.co2eSavedKg, 345 + 414 + 536);
+  assert.ok(c.co2eSavedKg < sum);
+  assert.equal(c.waterSavedLitres, 2125000);
+  assert.equal(c.pctCut, Math.round((1295 / 2938) * 100));
+  // Two low-cost actions match the impact case (759 kg, 26%).
+  const two = combinedSavings(farm, ["soil_test_split_urea", "stop_residue_burning"]);
+  assert.equal(two.co2eSavedKg, 759);
+  assert.equal(two.pctCut, 26);
+});
+
+test("solar saving scales with sunshine coverage", () => {
+  const farm = { ...wheatFarm, cropId: "wheat" }; // 200 L diesel = 200 pump hours
+  // Plenty of sun: 4.5 h x 120 days x 0.5 = 270 h >= 200 h -> full saving
+  const full = solarCoverage(farm, { avgPeakSunHrs: 4.5 });
+  assert.equal(full.share, 1);
+  assert.equal(candidateActions(farm, { solar: { avgPeakSunHrs: 4.5 } }).find((a) => a.id === "solar_pump").co2eSavedKg, 536);
+  // Little sun: 2 h x 120 x 0.5 = 120 h of 200 h -> 60% of diesel replaced
+  const part = candidateActions(farm, { solar: { avgPeakSunHrs: 2 } }).find((a) => a.id === "solar_pump");
+  assert.equal(part.solarCoveragePct, 60);
+  assert.equal(part.co2eSavedKg, Math.round(536 * 0.6));
+  assert.equal(part.coverageFromWeather, true);
+});

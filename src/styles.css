@@ -84,3 +84,11 @@ input.filled, select.filled { border-color: var(--green-2); background: #e8f3ec;
 #result:focus { outline: none; }
 .sun { margin: 0 0 8px; background: #fff8e1; color: #6b4a00; padding: 8px 10px; border-radius: 8px; font-size: 0.95rem; }
 .hint a { color: inherit; }
+.savings { background: #1f6b3a; color: #fff; border: 0; }
+.savings h2 { color: #fff; }
+.savings .hint { color: #d6eadc; }
+.save-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.stat { display: flex; flex-direction: column; background: rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 12px; }
+.stat strong { font-size: 1.7rem; line-height: 1.2; }
+.stat span { font-size: 0.95rem; }
+.stat em { font-style: normal; font-size: 0.85rem; color: #d6eadc; }
