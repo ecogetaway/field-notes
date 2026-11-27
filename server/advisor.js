@@ -5,7 +5,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { pickRecommended } from "../src/lib/carbon.js";
 
 const MODEL = "claude-opus-5-5";
 
@@ -163,7 +162,8 @@ export function templateAdvice({ footprint, actions, weather, market, lang }) {
   const t = T[lang] || T.en;
   const top = [...footprint.sources].sort((a, b) => b.kg - a.kg)[0];
   const summary = !actions.length || !top || top.kg === 0 ? t.none : t.summary(t.src[top.id]);
-  const acts = pickRecommended(actions).map((a) => templateAction(a.id, lang));
+  // Same rule as AI mode: top 3 by carbon saved, then enforceWater().
+  const acts = enforceWater(actions.slice(0, 3).map((a) => templateAction(a.id, lang)), actions, lang);
   const weather_note = weather?.ok ? (weather.next48hRainMm >= 5 ? t.rain(weather.next48hRainMm) : t.dry) : "";
   const market_note = market ? t.market(market) : "";
   return { summary, actions: acts, weather_note, market_note, voice_script: [summary, ...acts.map((a) => a.why)].join(" ") };

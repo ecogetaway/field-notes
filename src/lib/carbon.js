@@ -203,19 +203,6 @@ export function candidateActions(farm, opts = {}) {
 }
 
 /**
- * Default pick of up to `n` actions: the biggest carbon savings, but always keep
- * a water-conservation action if one applies (water is a Frontier 02 theme and
- * the farmer's scarcest input in MP).
- */
-export function pickRecommended(actions, n = 3) {
-  const top = actions.slice(0, n);
-  const water = actions.find((a) => a.category === "water_conservation");
-  if (water && !top.includes(water) && top.length === n) top[n - 1] = water;
-  else if (water && !top.includes(water)) top.push(water);
-  return top;
-}
-
-/**
  * Combined effect of several actions, from ONE re-run of the calculator with
  * all of them applied together (no double counting).
  */

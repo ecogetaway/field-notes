@@ -1,7 +1,7 @@
 // Tests for what a user actually sees on the main paths (review round 2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeFootprint, candidateActions, combinedSavings, pickRecommended } from "../src/lib/carbon.js";
+import { computeFootprint, candidateActions, combinedSavings } from "../src/lib/carbon.js";
 import { templateAdvice, buildAdvisorInput, enforceWater } from "../server/advisor.js";
 import { DISTRICTS, CROPS } from "../src/lib/mp.js";
 
@@ -41,10 +41,12 @@ test("headline equals the combined total of exactly the recommended steps", () =
   assert.deepEqual(new Set(savings.actionIds), new Set(advice.actions.map((a) => a.id)));
 });
 
-test("pickRecommended keeps the top saver and swaps the last pick for water", () => {
-  const acts = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "w", category: "water_conservation" }];
-  assert.deepEqual(pickRecommended(acts).map((a) => a.id), ["a", "b", "w"]);
-  assert.deepEqual(pickRecommended(acts.slice(0, 3)).map((a) => a.id), ["a", "b", "c"]);
+test("demo/fallback path uses the same rule as AI mode (enforceWater)", () => {
+  const farm = { ...demoFarm, districtId: "vidisha" };
+  const actions = candidateActions(farm);
+  const fromTemplate = templateAdvice({ footprint: computeFootprint(farm), actions, weather: { ok: false }, market: null, lang: "en" }).actions.map((a) => a.id);
+  const sameRule = enforceWater(actions.slice(0, 3), actions, "en").map((a) => a.id);
+  assert.deepEqual(fromTemplate, sameRule);
 });
 
 test("the AI sees per-action numbers only, never a combined total", () => {
