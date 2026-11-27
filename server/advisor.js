@@ -1,5 +1,5 @@
-// AI advisor. Claude chooses and explains actions in Hindi or English.
-// It receives the calculator's numbers and must not invent new ones.
+// AI advisor. The code chooses the steps (chooseSteps); Claude explains them in
+// Hindi or English. It receives the calculator's numbers and must not invent new ones.
 // Without an API key, a plain template is used and the app labels it "demo mode".
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -15,13 +15,13 @@ const AdviceSchema = z.object({
   actions: z
     .array(
       z.object({
-        id: z.string().describe("Must be one of the candidate action ids given."),
+        id: z.string().describe("The id of the candidate action this entry explains."),
         why: z.string().describe("One or two sentences, in the farmer's language, on why this helps this farm."),
         steps: z.array(z.string()).describe("Up to 3 short practical steps the farmer can take."),
         timing: z.string().describe("When to do it, using the season and the weather forecast if relevant."),
       }),
     )
-    .describe("The best 1-3 candidate actions for this farm, best first."),
+    .describe("One entry for each candidate action, in the same order as given."),
   weather_note: z.string().describe("One sentence on what the 7-day forecast means for fertiliser or irrigation this week. Empty string if no forecast."),
   market_note: z.string().describe("One or two sentences comparing the mandi price with MSP and the 7-day trend. Say these are sample prices. Empty string if no market data."),
   voice_script: z.string().describe("The same advice as a short spoken message, under 80 words, simple words, no numbers with decimals."),
@@ -33,15 +33,14 @@ You help a farmer cut greenhouse gas emissions in ways that also save money or e
 
 Rules:
 - You are given the farm's numbers, already calculated by code from published emission factors. Use only those numbers. Never invent, recalculate or estimate any number, price, subsidy amount or yield.
-- Choose only from the candidate actions given, using their exact ids. If there are none, return an empty actions list and say the farm is already low-emission.
+- The code has already chosen the steps for this farm: they are the candidate_actions. Write one entry for each of them, in the same order, using their exact ids. Do not add, drop or reorder steps. If there are none, return an empty actions list and say the farm is already low-emission.
 - Be practical and local: mention Krishi Vigyan Kendra (KVK), the Soil Health Card, Custom Hiring Centres or the named scheme when relevant, and tell the farmer to confirm current scheme terms with the local agriculture office.
 - Some actions carry a category: "decentralised_renewable" (say it is decentralised renewable energy on the farm; use solarCoveragePct for how much of the pumping solar can run, and never say it removes all diesel unless solarCoveragePct is 100) or "water_conservation" (mention the water saved in litres if waterSavedLitres is given, using lakh litres for large numbers).
-- If an action with category "water_conservation" is in the candidates, include it among your picks.
 - All kg and rupee figures are for one crop season. Say "per season" (Hindi: "हर सीज़न" or "इस फसल में"), never "per year".
 - Never state a total or add up the savings of different actions: they overlap, and the app shows the combined total itself.
 - Use the weather forecast for timing. Example: do not top-dress urea just before heavy rain, because rain washes nitrogen away.
 - Market prices in this prototype are sample data, except MSP, which is official. In market_note, compare the mandi price with MSP and mention government procurement at MSP when the mandi price is below it. Always say the mandi prices are sample prices.
-- If language is "hi", write everything in simple everyday Hindi in Devanagari, the way a KVK officer speaks to farmers. Prefer common words (खाद, सिंचाई, पराली, मिट्टी की जांच). Keep scheme names as they are commonly written.
+- If language is "hi", write everything in simple everyday Hindi in Devanagari, the way a KVK officer speaks to farmers. Prefer common words (खाद, सिंचाई, पराली, मिट्टी की जांच). Write scheme and official names in Devanagari with the English short form in brackets, for example पीएम-कुसुम (PM-KUSUM), पीएमकेएसवाई (PMKSY), सॉइल हेल्थ कार्ड, न्यूनतम समर्थन मूल्य (MSP).
 - If language is "en", write plain simple English.
 - Be respectful and short. No lectures about climate change.`;
 
@@ -75,7 +74,10 @@ export async function getAdvice({ farm, crop, district, footprint, actions, weat
   const fallback = (extra = {}) => ({ mode: "demo", ...extra, ...templateAdvice({ footprint, actions, weather, market, lang }) });
   if (!hasAiKey()) return fallback();
 
-  const input = buildAdvisorInput({ farm, crop, district, footprint, actions, weather, market, lang });
+  // The code picks the steps; the AI only explains them, so the headline is the same every time.
+  const steps = chooseSteps(actions);
+  const chosen = steps.map((id) => actions.find((a) => a.id === id));
+  const input = buildAdvisorInput({ farm, crop, district, footprint, actions: chosen, weather, market, lang });
 
   try {
     const response = await getClient().beta.messages.parse({
@@ -92,9 +94,8 @@ export async function getAdvice({ farm, crop, district, footprint, actions, weat
       return fallback({ reason: response.stop_reason });
     }
 
-    const known = new Set(actions.map((a) => a.id));
     const advice = response.parsed_output;
-    advice.actions = enforceWater(advice.actions.filter((a) => known.has(a.id)).slice(0, 3), actions, lang);
+    advice.actions = alignToSteps(advice.actions, steps, lang);
     return { mode: "ai", model: response.model, ...advice };
   } catch (error) {
     let reason = "error";
@@ -116,13 +117,13 @@ const T = {
     none: "आपका खेत पहले से कम उत्सर्जन वाला है।",
     rain: (mm) => `अगले 2 दिन में लगभग ${mm} मिमी बारिश का अनुमान है। भारी बारिश से ठीक पहले यूरिया न डालें।`,
     dry: "अगले 2 दिन में खास बारिश का अनुमान नहीं है।",
-    market: (m) => `${m.mandiHi} में आज का भाव ₹${m.todayModalRs}/क्विंटल है, MSP ₹${m.mspRs} से ${m.vsMspRs >= 0 ? "₹" + m.vsMspRs + " ज़्यादा" : "₹" + -m.vsMspRs + " कम"}।${m.vsMspRs < 0 ? " MSP पर सरकारी खरीद केंद्र देखें।" : ""} (ये नमूना भाव हैं।)`,
+    market: (m) => `${m.mandiHi} में आज का भाव ₹${m.todayModalRs}/क्विंटल है, न्यूनतम समर्थन मूल्य (MSP) ₹${m.mspRs} से ${m.vsMspRs >= 0 ? "₹" + m.vsMspRs + " ज़्यादा" : "₹" + -m.vsMspRs + " कम"}।${m.vsMspRs < 0 ? " समर्थन मूल्य पर सरकारी खरीद केंद्र देखें।" : ""} (ये नमूना भाव हैं।)`,
     src: { fertiliser_n2o: "खाद (नाइट्रोजन)", urea_co2: "यूरिया", irrigation_energy: "सिंचाई पंप", residue_burning: "पराली जलाने" },
     act: {
       soil_test_split_urea: ["मिट्टी की जांच कराकर यूरिया की सही मात्रा डालें और उसे 2-3 बार में बांटें।", ["KVK या कृषि विभाग से मिट्टी की जांच कराएं", "सॉइल हेल्थ कार्ड की मात्रा से ज़्यादा न डालें", "यूरिया 2-3 बार में डालें"], "अगली खाद डालने से पहले"],
       stop_residue_burning: ["पराली न जलाएं; मशीन से मिट्टी में मिलाएं या भूसा बनाएं।", ["कस्टम हायरिंग सेंटर से सुपर सीडर या हैप्पी सीडर किराए पर लें", "पराली से भूसा बनवाएं", "पराली खेत में मल्च की तरह छोड़ें"], "कटाई के तुरंत बाद"],
-      solar_pump: ["डीज़ल पंप की जगह सोलर पंप लगाएं।", ["PM-KUSUM योजना की जानकारी कृषि कार्यालय से लें", "आवेदन की शर्तें पक्की करें"], "अगले सीज़न से पहले"],
-      sprinkler_or_drip: ["फ्लड सिंचाई की जगह स्प्रिंकलर या ड्रिप अपनाएं।", ["PMKSY 'पर ड्रॉप मोर क्रॉप' की जानकारी लें", "पहले एक हिस्से में आज़माएं"], "अगली सिंचाई से पहले"],
+      solar_pump: ["डीज़ल पंप की जगह सोलर पंप लगाएं।", ["पीएम-कुसुम (PM-KUSUM) योजना की जानकारी कृषि कार्यालय से लें", "आवेदन की शर्तें पक्की करें"], "अगले सीज़न से पहले"],
+      sprinkler_or_drip: ["फ्लड सिंचाई की जगह स्प्रिंकलर या ड्रिप अपनाएं।", ["पीएमकेएसवाई (PMKSY) 'पर ड्रॉप मोर क्रॉप' की जानकारी लें", "पहले एक हिस्से में आज़माएं"], "अगली सिंचाई से पहले"],
     },
   },
   en: {
@@ -164,12 +165,26 @@ export function enforceWater(picked, candidates, lang, n = 3) {
   return out;
 }
 
+/**
+ * The steps shown and counted in the headline: top 3 by carbon saved, with the
+ * water-conservation step always included when it applies. Same in AI and demo mode.
+ */
+export function chooseSteps(actions, n = 3) {
+  return enforceWater(actions.slice(0, n), actions, "en", n).map((a) => a.id);
+}
+
+/** Put the AI's text onto exactly the chosen steps, in order; fill any gap from the template. */
+export function alignToSteps(aiActions, steps, lang) {
+  const byId = new Map((aiActions || []).map((a) => [a.id, a]));
+  return steps.map((id) => byId.get(id) ?? templateAction(id, lang));
+}
+
 export function templateAdvice({ footprint, actions, weather, market, lang }) {
   const t = T[lang] || T.en;
   const top = [...footprint.sources].sort((a, b) => b.kg - a.kg)[0];
   const summary = !actions.length || !top || top.kg === 0 ? t.none : t.summary(t.src[top.id]);
-  // Same rule as AI mode: top 3 by carbon saved, then enforceWater().
-  const acts = enforceWater(actions.slice(0, 3).map((a) => templateAction(a.id, lang)), actions, lang);
+  // Same steps as AI mode.
+  const acts = chooseSteps(actions).map((id) => templateAction(id, lang));
   const weather_note = weather?.ok ? (weather.next48hRainMm >= 5 ? t.rain(weather.next48hRainMm) : t.dry) : "";
   const market_note = market ? t.market(market) : "";
   return { summary, actions: acts, weather_note, market_note, voice_script: [summary, ...acts.map((a) => a.why)].join(" ") };

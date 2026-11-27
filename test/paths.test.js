@@ -93,3 +93,20 @@ test("AI mode: the server adds the water step if the model leaves it out", () =>
   const rainfed = candidateActions({ ...farm, pump: "rainfed" });
   assert.equal(enforceWater(aiPicks, rainfed, "hi"), aiPicks);
 });
+
+import { chooseSteps, alignToSteps } from "../server/advisor.js";
+
+test("AI mode explains the code's steps: fixed headline whatever the model returns (review round 5)", () => {
+  const farm = { ...demoFarm, districtId: "vidisha" };
+  const actions = candidateActions(farm);
+  const steps = chooseSteps(actions);
+  assert.deepEqual(steps, ["solar_pump", "stop_residue_burning", "sprinkler_or_drip"]);
+  // Model returns other ids, a different order and misses one: output is still exactly the steps.
+  const ai = [{ id: "soil_test_split_urea", why: "x", steps: [], timing: "t" }, { id: "sprinkler_or_drip", why: "AI text", steps: [], timing: "t" }, { id: "solar_pump", why: "AI solar", steps: [], timing: "t" }];
+  const out = alignToSteps(ai, steps, "hi");
+  assert.deepEqual(out.map((a) => a.id), steps);
+  assert.equal(out[0].why, "AI solar");
+  assert.ok(out[1].why.length > 0, "missing step filled from the template");
+  const s = combinedSavings(farm, out.map((a) => a.id));
+  assert.equal(s.co2eSavedKg, 950); assert.equal(s.rsSaved, 18000); assert.equal(s.pctCut, 32);
+});

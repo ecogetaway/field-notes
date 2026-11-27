@@ -3,11 +3,14 @@
 // SAMPLE DATA generated from the MSP, and the app labels them as sample data.
 // Next step: replace samplePrices() with live Agmarknet data from data.gov.in.
 
+const RABI_HI = "आर्थिक मामलों की मंत्रिमंडलीय समिति (CCEA), 30 सितंबर 2026 (रबी MSP 2027-28)";
+const KHARIF_HI = "आर्थिक मामलों की मंत्रिमंडलीय समिति (CCEA), 13 मई 2026 (खरीफ MSP 2026-27)";
+
 export const MSP = {
-  wheat: { rsPerQuintal: 2610, season: "RMS 2027-28", source: "CCEA, 30 Sep 2026 (rabi MSP 2027-28)" },
-  chana: { rsPerQuintal: 5958, season: "RMS 2027-28", source: "CCEA, 30 Sep 2026 (rabi MSP 2027-28)" },
-  soybean: { rsPerQuintal: 5708, season: "KMS 2026-27", source: "CCEA, 13 May 2026 (kharif MSP 2026-27)" },
-  maize: { rsPerQuintal: 2410, season: "KMS 2026-27", source: "CCEA, 13 May 2026 (kharif MSP 2026-27)" },
+  wheat: { rsPerQuintal: 2610, season: "RMS 2027-28", source: "CCEA, 30 Sep 2026 (rabi MSP 2027-28)", sourceHi: RABI_HI },
+  chana: { rsPerQuintal: 5958, season: "RMS 2027-28", source: "CCEA, 30 Sep 2026 (rabi MSP 2027-28)", sourceHi: RABI_HI },
+  soybean: { rsPerQuintal: 5708, season: "KMS 2026-27", source: "CCEA, 13 May 2026 (kharif MSP 2026-27)", sourceHi: KHARIF_HI },
+  maize: { rsPerQuintal: 2410, season: "KMS 2026-27", source: "CCEA, 13 May 2026 (kharif MSP 2026-27)", sourceHi: KHARIF_HI },
 };
 
 // Small deterministic pseudo-random generator, so the same district, crop and
@@ -51,6 +54,7 @@ export function samplePrices(cropId, district, today = new Date()) {
     mspRs: msp.rsPerQuintal,
     mspSeason: msp.season,
     mspSource: msp.source,
+    mspSourceHi: msp.sourceHi,
     todayModalRs: last,
     vsMspRs: last - msp.rsPerQuintal,
     changePct7d: changePct,

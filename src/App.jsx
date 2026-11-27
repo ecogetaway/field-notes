@@ -16,7 +16,7 @@ export default function App() {
   const t = STRINGS[lang];
   useEffect(() => { document.documentElement.lang = lang; document.title = t.appName; }, [lang, t.appName]);
 
-  const [districtId, setDistrictId] = useState(DISTRICTS.some((d) => d.id === params.get("district")) ? params.get("district") : "indore");
+  const [districtId, setDistrictId] = useState(DISTRICTS.some((d) => d.id === params.get("district")) ? params.get("district") : params.has("demo") ? "vidisha" : "indore");
   const [cropId, setCropId] = useState("wheat");
   const [farm, setFarm] = useState({
     acres: 5, ureaKgPerAcre: CROPS.wheat.ureaKgPerAcre, dapKgPerAcre: CROPS.wheat.dapKgPerAcre,
@@ -209,8 +209,8 @@ export function Result({ r, t, lang }) {
           {f.sources.filter((s) => s.kg > 0).sort((a, b) => b.kg - a.kg).map((s) => (
             <li key={s.id}>
               <span className="bar-label">{t.sources[s.id]}</span>
-              <span className="bar-track"><span className={`bar ${s.id}`} style={{ width: `${(s.kg / max) * 100}%` }} /></span>
               <span className="bar-val">{fmt(s.kg, lang)} ({Math.round(s.share * 100)}%)</span>
+              <span className="bar-track"><span className={`bar ${s.id}`} style={{ width: `${(s.kg / max) * 100}%` }} /></span>
             </li>
           ))}
         </ul>
@@ -242,7 +242,8 @@ export function Result({ r, t, lang }) {
                     {t.water}: <strong>{fmtWater(n.waterSavedLitres, lang, t)}</strong> {t.perSeasonShort}
                   </p>
                 )}
-                {a.id === "solar_pump" && <p className="sun">☀️ {weather?.ok && weather.solar ? `${t.sunLine(weather.solar)} ` : ""}{t.coverage(n)}</p>}
+                {a.id === "solar_pump" && <p className="sun">☀️ {t.coverage(n)}</p>}
+                {a.id === "solar_pump" && weather?.ok && weather.solar && <p className="hint">{t.sunLine(weather.solar)}</p>}
                 <p>{a.why}</p>
                 {a.steps?.length > 0 && <ul>{a.steps.map((s, i) => <li key={i}>{s}</li>)}</ul>}
                 <p className="meta"><b>{t.when}:</b> {a.timing}</p>
@@ -282,7 +283,7 @@ export function Result({ r, t, lang }) {
           <p className="mode demo">ⓘ {t.sampleLabel}</p>
           <div className="big">
             <div><strong>₹{fmt(market.todayModalRs, lang)}</strong> <span>{t.perQuintal} · {lang === "hi" ? market.mandiHi : market.mandi}</span></div>
-            <div><strong>₹{fmt(market.mspRs, lang)}</strong> <span>MSP ({market.mspSeason})</span></div>
+            <div><strong>₹{fmt(market.mspRs, lang)}</strong> <span>{t.msp} ({market.mspSeason})</span></div>
           </div>
           <p className={`trend ${market.trend}`}>
             {market.trend === "rising" ? "▲" : market.trend === "falling" ? "▼" : "▬"} {t.trend[market.trend]} ({market.changePct7d > 0 ? "+" : ""}{market.changePct7d}% {t.in7days})
@@ -295,7 +296,7 @@ export function Result({ r, t, lang }) {
             })}
           </ul>
           {advice.market_note && <p>{advice.market_note}</p>}
-          <p className="hint">{t.mspSource}: {market.mspSource}</p>
+          <p className="hint">{t.mspSource}: {lang === "hi" && market.mspSourceHi ? market.mspSourceHi : market.mspSource}</p>
         </div>
       )}
 
