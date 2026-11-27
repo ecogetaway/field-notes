@@ -1,6 +1,6 @@
 # Kisan Saarthi MP: Impact Case
 
-> DRAFT, prepared with Claude on 23 Nov 2026. Items marked **VERIFY** need a source check before submission. Check the Hack2skill rules on AI-written text and rewrite in your own words if needed.
+> DRAFT, prepared with Claude on 23 Nov 2026. Check the Hack2skill rules on AI-written text and rewrite in your own words if needed.
 
 ## The problem
 
@@ -53,15 +53,15 @@ A 5-acre wheat farm in Vidisha using 100 kg urea and 50 kg DAP per acre, a diese
 | Solar pump (PM-KUSUM): decentralised renewable energy | 462 | ₹15,498 diesel (pump cost not included). Seasonal sun (NASA) covers about 86% of the pumping |
 | Stop burning stubble | 414 | Not counted (gains are cleaner air and soil nutrients) |
 | Soil test + split urea (20% less) | 345 | ₹592 |
-| Sprinkler or drip instead of flood: water conservation | 161 | ₹5,400 diesel, plus about **21 lakh litres of water** saved |
+| Sprinkler or drip instead of flood: water conservation | 161 | ₹5,400 diesel, plus **21.3 lakh litres of water** saved |
 
-The two low-cost actions alone (no burning, soil-test urea) cut this farm's footprint by **759 kg CO₂e a season, about 26%**. All four actions together cut **1,295 kg (44%)**, save about ₹18,600 on fertiliser and fuel and about 21 lakh litres of water. With sprinkler or drip, the shorter pumping schedule lets the sun cover all of it. The app counts the actions together in one calculation, so overlapping savings are not double counted.
+The app's suggested steps for this farm (solar pump, no burning, sprinkler or drip) save **950 kg CO₂e (32%), ₹18,000 (all of it diesel at about ₹90 a litre) and 21.3 lakh litres of water** a season. The two low-cost actions alone (no burning, soil-test urea) cut this farm's footprint by **759 kg CO₂e a season, about 26%**. All four actions together cut **1,295 kg (44%)**, save ₹18,592 on fertiliser and fuel and 21.3 lakh litres of water. With sprinkler or drip, the shorter pumping schedule lets the sun cover all of it. The app counts the actions together in one calculation, so overlapping savings are not double counted.
 
 ## Scale (illustrative, not a forecast)
 
 If **10,000 MP wheat farms** like the example took up just the two low-cost actions, that is about **7,600 tonnes CO₂e avoided per season**, plus fewer fires during the April harvest.
 
-Madhya Pradesh has roughly 1 crore farm holdings (**VERIFY**: Agriculture Census figure for MP). The tool is designed so that KVKs and FPOs can reach farmers in groups, not one download at a time.
+Madhya Pradesh has about 1 crore (10 million) operational farm holdings (Agriculture Census 2015-16, [Business Standard](https://www.business-standard.com/article/news-ians/operated-farm-area-declines-shows-agri-census-2015-16-118100101221_1.html)). The tool is designed so that KVKs and FPOs can reach farmers in groups, not one download at a time.
 
 ## Who pays
 
@@ -84,7 +84,7 @@ Running cost: the AI costs about ₹15 per farmer per season (3 advice).
 ## Limits we state openly
 
 - Per-acre straw, flood-irrigation water per crop, and the 20% urea and 30% water/pumping cuts are planning estimates, not field measurements.
-- The grid electricity factor needs checking against the latest CEA database (**VERIFY**).
+- The grid electricity factor (0.727 kg CO₂ per kWh) is from CEA's CO₂ Baseline Database v20.0 (FY 2023-24). A newer version with 2024-25 data exists; we will update to it. It does not affect the worked example, which uses a diesel pump.
 - Solar pump savings exclude the pump's cost and subsidy. Solar coverage uses NASA POWER long-term sunshine for the crop's irrigation months, about 1 litre of diesel per pump hour, the usual irrigation count, and each irrigation spread over up to 7 days (all labelled assumptions).
 - The prototype covers 4 crops and 15 districts.
 

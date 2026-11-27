@@ -9,7 +9,7 @@ Built for **Build 2036**, the official hackathon of the 11th TiE Global Summit 2
 1. The farmer **speaks in Hindi** (or English), or types, for example "विदिशा, पांच एकड़ गेहूं, दस बोरी यूरिया, डीज़ल पंप, पराली जलाते हैं". Claude fills in the form (district, crop, acres, urea and DAP per acre, pump, irrigation, residue burning), converting bags to kg per acre. The farmer checks the highlighted fields.
 2. **Code** calculates the season's greenhouse gas emissions by source, using published factors (IPCC 2006 and 2019, IPCC AR6, CEA). See [`src/lib/factors.js`](src/lib/factors.js).
 3. **Code** prices each possible action (soil test and split urea, stop residue burning, solar pump, sprinkler or drip) by re-running the calculator with changed inputs.
-4. **Claude** (Anthropic API) picks the best 1–3 actions for this farm and explains them in simple Hindi or English, timed to the live 7-day forecast (Open-Meteo). It is told to use only the numbers it is given.
+4. The **code** picks the steps (the top 3 by carbon saved, always including water conservation when it applies), and **Claude** (Anthropic API) explains them in simple Hindi or English, timed to the live 7-day forecast (Open-Meteo). It is told to use only the numbers it is given.
 5. The farmer sees the **official MSP** next to **sample mandi prices** for their district (clearly labelled as sample data in this prototype; live Agmarknet prices are the next step).
 6. The farmer can **listen** to the advice (browser text-to-speech, Hindi or English).
 
@@ -48,7 +48,7 @@ The tests check the carbon maths against hand calculations.
 - All carbon and rupee figures come from [`src/lib/carbon.js`](src/lib/carbon.js), never from the AI.
 - Every factor in [`src/lib/factors.js`](src/lib/factors.js) names its source. Our own estimates are marked `assumption: true` and shown to the farmer as assumptions.
 - The server recalculates everything; it does not trust numbers sent from the browser.
-- The AI's chosen actions are checked against the list the code produced; unknown ones are dropped.
+- The code chooses the steps, so the headline is the same every time; the AI's text is matched to those steps, and any step it misses gets template text.
 
 ## Project layout
 

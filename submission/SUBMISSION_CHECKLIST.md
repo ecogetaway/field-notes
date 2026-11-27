@@ -15,7 +15,7 @@ From the event page and FAQ (read 23 Nov 2026):
 
 | Item | What it means for us | Status |
 |---|---|---|
-| Working AI-enabled prototype | A live link judges can open, plus the code on GitHub | Live: https://fieldbuild.netlify.app (demo mode until API key added); code in private repo field-notes |
+| Working AI-enabled prototype | A live link judges can open, plus the code on GitHub | Live: https://fieldbuild.netlify.app (AI on since 27 Nov; ?demo opens the Vidisha sample farm); code in repo field-notes (private until just before submitting, then public) |
 | Architecture | One diagram and one page on how the parts fit | Draft: ARCHITECTURE.md |
 | Impact case | Problem, who it helps, numbers with sources, how it scales in MP | Draft: IMPACT_CASE.md (2 items to verify) |
 
@@ -23,7 +23,7 @@ The detailed submission guidelines are "shared on the Hack2skill platform", whic
 
 - [ ] Submission format (form fields, file types, page or word limits)
 - [ ] Whether a pitch deck (PPT/PDF) is required
-- [ ] Whether a demo video is required, and its maximum length
+- [x] Demo video required; ours is 1 min 37 s (Build2036 video folder)
 - [ ] Whether the GitHub repo must be public
 - [ ] Whether a live deployed link is required
 - [ ] Rules on using AI tools while building (the event page says nothing)
@@ -34,9 +34,9 @@ The detailed submission guidelines are "shared on the Hack2skill platform", whic
 
 - [ ] **Register** on Hack2skill for Build 2036 (closes 30 Nov)
 - [ ] **Choose Frontier 02** and lock the problem statement on the platform
-- [ ] **Anthropic API key:** create one at console.anthropic.com and put it in `.env` (see README). Without a key the app runs in a clearly labelled demo mode, which is weaker for judging.
+- [x] **Anthropic API key:** added to Railway on 27 Nov ($5 credit, auto-reload off). Check the balance before judging (1–2 Dec).
 - [ ] Decide on a **public GitHub repo** name and create it
-- [ ] Record the **demo video** (if required) in your own voice
+- [x] Demo video made from the live site (Mac voice); upload to YouTube as Unlisted and add the link to slide 15 and the form
 - [ ] Press **Submit** on Hack2skill
 
 ## 3. Our honesty rules for the submission

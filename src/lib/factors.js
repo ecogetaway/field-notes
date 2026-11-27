@@ -37,10 +37,9 @@ export const ENERGY = {
     source: "IPCC 2006, Vol. 2, Ch. 3, default for diesel (74,100 kg CO2/TJ), converted at typical density and calorific value",
   },
   grid: {
-    value: 0.71,
+    value: 0.727,
     unit: "kg CO2 per kWh",
-    source: "CEA CO2 Baseline Database (India), weighted average grid factor. VERIFY against the latest CEA version before submission.",
-    needsCheck: true,
+    source: "CEA CO2 Baseline Database (India) v20.0, Dec 2024: weighted average grid emission factor for FY 2023-24, 0.727 t CO2/MWh. Newer versions (v21.0 with FY 2024-25) exist; update when checked.",
   },
 };
 
