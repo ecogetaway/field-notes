@@ -37,6 +37,7 @@ Rules:
 - Be practical and local: mention Krishi Vigyan Kendra (KVK), the Soil Health Card, Custom Hiring Centres or the named scheme when relevant, and tell the farmer to confirm current scheme terms with the local agriculture office.
 - Some actions carry a category: "decentralised_renewable" (say it is decentralised renewable energy on the farm; use solarCoveragePct for how much of the pumping solar can run, and never say it removes all diesel unless solarCoveragePct is 100) or "water_conservation" (mention the water saved in litres if waterSavedLitres is given, using lakh litres for large numbers).
 - If an action with category "water_conservation" is in the candidates, include it among your picks.
+- All kg and rupee figures are for one crop season. Say "per season" (Hindi: "हर सीज़न" or "इस फसल में"), never "per year".
 - Never state a total or add up the savings of different actions: they overlap, and the app shows the combined total itself.
 - Use the weather forecast for timing. Example: do not top-dress urea just before heavy rain, because rain washes nitrogen away.
 - Market prices in this prototype are sample data, except MSP, which is official. In market_note, compare the mandi price with MSP and mention government procurement at MSP when the mandi price is below it. Always say the mandi prices are sample prices.
@@ -63,6 +64,10 @@ export function buildAdvisorInput({ farm, crop, district, footprint, actions, we
   };
 }
 
+// Netlify's /api proxy gives up after about 26 s, so stop waiting for the AI before that
+// and show the template advice instead (same numbers, labelled demo mode).
+const AI_TIMEOUT_MS = Number(process.env.AI_TIMEOUT_MS) || 22000;
+
 let client;
 const getClient = () => (client ??= new Anthropic());
 
@@ -78,10 +83,10 @@ export async function getAdvice({ farm, crop, district, footprint, actions, weat
       max_tokens: 16000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      output_config: { effort: "medium", format: betaZodOutputFormat(AdviceSchema) },
+      output_config: { effort: "low", format: betaZodOutputFormat(AdviceSchema) },
       system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: `Advise this farmer.\n\n${JSON.stringify(input, null, 2)}` }],
-    });
+    }, { timeout: AI_TIMEOUT_MS, maxRetries: 0 });
 
     if (response.stop_reason === "refusal" || !response.parsed_output) {
       return fallback({ reason: response.stop_reason });
@@ -93,7 +98,8 @@ export async function getAdvice({ farm, crop, district, footprint, actions, weat
     return { mode: "ai", model: response.model, ...advice };
   } catch (error) {
     let reason = "error";
-    if (error instanceof Anthropic.AuthenticationError) reason = "invalid API key";
+    if (error instanceof Anthropic.APIConnectionTimeoutError) reason = "AI took too long";
+    else if (error instanceof Anthropic.AuthenticationError) reason = "invalid API key";
     else if (error instanceof Anthropic.RateLimitError) reason = "rate limited";
     else if (error instanceof Anthropic.APIConnectionError) reason = "no connection to AI service";
     else if (error instanceof Anthropic.APIError) reason = `AI service error ${error.status}`;
