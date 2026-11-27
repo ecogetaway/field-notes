@@ -7,7 +7,7 @@
 Madhya Pradesh farmers face rising input costs and a farm-emissions problem that is mostly invisible to them:
 
 - **Stubble burning:** Madhya Pradesh recorded **25,144 wheat stubble burning incidents between 1 and 23 April 2026**, the highest of any state (CREAMS satellite data, reported by [Outlook Business](https://www.outlookbusiness.com/economy-and-policy/mp-records-highest-number-of-stubble-burning-incidents-in-first-3-weeks-of-april)). Vidisha and Ujjain were among the worst-hit districts ([Dainik Jagran MP-CG](https://english.dainikjagranmpcg.com/states/madhya-pradesh/mp-leads-india-in-wheat-stubble-burning-incidents-report/article-17314)).
-- **Fertiliser nitrogen** is the largest source on a typical wheat farm. In our worked example below it is over half the footprint.
+- **Fertiliser nitrogen:** in our worked example below it is over half the footprint (IPCC default factors, with nitrogen leaching counted because the field is irrigated).
 - **Diesel irrigation pumps** cost farmers money every season and emit CO₂.
 
 Farmers get scattered advice, rarely in their language, and almost never with the numbers for their own field.
@@ -77,12 +77,13 @@ Running cost: the AI costs about ₹15 per farmer per season (3 advice).
 ## Why this is credible
 
 - Every number comes from code using published factors (IPCC 2006 and 2019 Refinement, IPCC AR6, CEA). Our own assumptions are shown on screen as assumptions.
-- The AI explains; it never produces the numbers.
+- The code produces every number and chooses the suggested steps; the AI only explains them.
 - Advice points to schemes farmers can already use: Soil Health Card, Custom Hiring Centres, PM-KUSUM, PMKSY Per Drop More Crop.
 - Hindi first: farmers can speak their details (voice input) and listen to the advice.
 
 ## Limits we state openly
 
+- N₂O uses IPCC default factors, including leaching (24% of nitrogen), which IPCC applies to wet climates and to irrigated land. A dry, rain-fed field would show a lower fertiliser share.
 - Per-acre straw, flood-irrigation water per crop, and the 20% urea and 30% water/pumping cuts are planning estimates, not field measurements.
 - The grid electricity factor (0.727 kg CO₂ per kWh) is from CEA's CO₂ Baseline Database v20.0 (FY 2023-24). A newer version with 2024-25 data exists; we will update to it. It does not affect the worked example, which uses a diesel pump.
 - Solar pump savings exclude the pump's cost and subsidy. Solar coverage uses NASA POWER long-term sunshine for the crop's irrigation months, about 1 litre of diesel per pump hour, the usual irrigation count, and each irrigation spread over up to 7 days (all labelled assumptions).

@@ -41,7 +41,7 @@ For development with hot reload, run `npm run dev` and open http://localhost:517
 npm test
 ```
 
-The tests check the carbon maths against hand calculations.
+The 33 tests check the carbon maths against hand calculations, the Hindi voice parsing, the steps the code chooses, and the exact figures and labels on the results screen.
 
 ## How the numbers stay honest
 
@@ -63,7 +63,7 @@ src/lib/factors.js   Emission factors and prices, with sources
 src/lib/carbon.js    Carbon calculator and action pricing
 src/lib/mp.js        MP districts and crop defaults
 src/App.jsx          Farmer screen (Hindi/English, mobile-first, accessible)
-test/                Calculator tests
+test/                Tests: calculator, voice parsing, steps, results screen
 submission/          Build 2036 submission documents
 ```
 

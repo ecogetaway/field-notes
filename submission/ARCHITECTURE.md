@@ -4,7 +4,7 @@
 
 ## One-line summary
 
-Code calculates the farm's emissions and the value of each action from published factors; Claude chooses and explains the best actions in Hindi or English, timed to the live weather forecast.
+Code calculates the farm's emissions and the value of each action from published factors, and chooses the steps; Claude explains those steps in Hindi or English, timed to the live weather forecast.
 
 ## Diagram
 
@@ -17,7 +17,9 @@ flowchart LR
     API --> CALC[Carbon calculator<br/>IPCC + CEA factors]
     CALC --> ACT[Action pricing<br/>re-run with changed inputs]
     API --> WX[Open-Meteo<br/>7-day forecast]
-    ACT --> AI[Claude Opus 5.5<br/>structured output]
+    SUN[NASA POWER<br/>long-term sunshine] --> ACT
+    ACT --> PICK[Code chooses 3 steps<br/>always incl. water saving]
+    PICK --> AI[Claude Opus 5.5<br/>structured output]
     WX --> AI
     CALC --> AI
     AI -->|Hindi text for the code's steps| CHECK[Match text to the chosen steps]
@@ -38,16 +40,17 @@ flowchart LR
 | Mandi prices (`server/market.js`) | Official MSP (CCEA 2026 announcements) next to sample mandi prices and a 7-day trend, labelled as sample data. | Shows the planned market feature now; live Agmarknet (data.gov.in) data replaces the sample next. No AWS or Lambda. |
 | Weather (`server/weather.js`) | Open-Meteo 7-day forecast for the district, cached 30 minutes. Free, no key. | Timing matters: urea applied just before heavy rain is washed away. |
 | AI advisor (`server/advisor.js`) | The code chooses the steps (top 3 by carbon saved, always including water conservation when it applies). Claude gets the numbers, those steps and the forecast, and returns structured JSON: a summary, steps and timing for each chosen action, a weather note, and a short spoken script. | AI does what code cannot: explain in natural Hindi, adapted to crop, season and weather. It is told never to invent numbers. Because the code picks the steps, the headline is the same every time. |
-| Demo mode | If the AI is unavailable or has no key, a fixed template gives the same structure, clearly labelled. | The app never breaks in front of a farmer or a judge. |
+| Demo mode | If the AI fails, is slow (over 22 s) or has no key, a fixed template explains the same steps, clearly labelled "demo mode". | The app never breaks in front of a farmer or a judge. |
 
 ## Why AI is needed (and where it is not)
 
 - **Not for the maths.** Emissions and savings must be exact and checkable, so code does them. (In our experience, numbers written by AI can be wrong, so we never let it produce them.)
-- **For judgement and language.** Which two or three of the possible actions matter most for *this* farm this week, explained the way a Krishi Vigyan Kendra officer would explain it, in simple Hindi, with timing from the forecast.
+- **Not for choosing the steps.** The code picks them (top 3 by carbon saved, always including water conservation when it applies), so the headline is the same every time and can be checked.
+- **For language and timing.** Explaining the chosen steps for *this* farm this week the way a Krishi Vigyan Kendra officer would, in simple Hindi, with timing from the forecast and the scheme to use.
 
 ## Tech
 
-React 19 + Vite, Node.js + Express 5, Zod validation, Anthropic SDK (Claude Opus 5.5, structured outputs, server-side fallback on refusal, prompt caching), Open-Meteo, browser Web Speech API. Tests: Node test runner.
+React 19 + Vite, Node.js + Express 5, Zod validation, Anthropic SDK (Claude Opus 5.5, structured outputs, server-side fallback on refusal, prompt caching), Open-Meteo, NASA POWER solar climatology, browser Web Speech API. Tests: Node test runner.
 
 ## Planned next (not in this prototype)
 
