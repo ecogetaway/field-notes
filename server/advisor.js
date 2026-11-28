@@ -6,7 +6,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 
-const MODEL = "claude-opus-5-5";
+// Sonnet 5.5: fast enough to answer within the web proxy time limit; set AI_MODEL to override.
+const MODEL = process.env.AI_MODEL || "claude-sonnet-5-5";
 
 export const hasAiKey = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 

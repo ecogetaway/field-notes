@@ -9,7 +9,8 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { DISTRICTS, CROPS } from "../src/lib/mp.js";
 import { hasAiKey } from "./advisor.js";
 
-const MODEL = "claude-opus-5-5";
+// Sonnet 5.5: fast enough to answer within the web proxy time limit; set AI_MODEL to override.
+const MODEL = process.env.AI_MODEL || "claude-sonnet-5-5";
 const UREA_BAG_KG = 45;
 const DAP_BAG_KG = 50;
 
