@@ -19,7 +19,7 @@ flowchart LR
     API --> WX[Open-Meteo<br/>7-day forecast]
     SUN[NASA POWER<br/>long-term sunshine] --> ACT
     ACT --> PICK[Code chooses 3 steps<br/>always incl. water saving]
-    PICK --> AI[Claude Opus 5.5<br/>structured output]
+    PICK --> AI[Claude Sonnet 5.5<br/>structured output]
     WX --> AI
     CALC --> AI
     AI -->|Hindi text for the code's steps| CHECK[Match text to the chosen steps]
@@ -50,7 +50,7 @@ flowchart LR
 
 ## Tech
 
-React 19 + Vite, Node.js + Express 5, Zod validation, Anthropic SDK (Claude Opus 5.5, structured outputs, server-side fallback on refusal, prompt caching), Open-Meteo, NASA POWER solar climatology, browser Web Speech API. Tests: Node test runner.
+React 19 + Vite, Node.js + Express 5, Zod validation, Anthropic SDK (Claude Sonnet 5.5, structured outputs, server-side fallback on refusal, prompt caching), Open-Meteo, NASA POWER solar climatology, browser Web Speech API. Tests: Node test runner.
 
 ## Planned next (not in this prototype)
 
