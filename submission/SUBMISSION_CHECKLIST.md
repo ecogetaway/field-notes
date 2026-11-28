@@ -25,9 +25,9 @@ What the Hack2skill submission form asks for (read on the dashboard, 27 Nov 2026
 - [x] Prototype Brief, up to 1,024 characters: drafted (FORM_TEXTS.md, kept outside the repo)
 - [x] Tech stack, up to 1,024 characters: drafted (FORM_TEXTS.md, kept outside the repo)
 - [ ] GitHub repo link, must be **public**: make field-notes public just before submitting
-- [ ] Demo video link: video ready (1 min 38 s); upload to YouTube as Unlisted
+- [x] Demo video link (1 min 38 s, Google Drive, anyone with the link): https://drive.google.com/file/d/1kGmQALUqRBcpifUvd_oAY50kUlp9ODiQ/view?usp=sharing
 - [x] Deployed link (optional): https://fieldbuild.netlify.app
-- [ ] Solution deck as PDF, 5 MB or less, on the Hack2skill template: export the PPTX to PDF after adding the video link
+- [ ] Solution deck as PDF, 5 MB or less, on the Hack2skill template: export the PPTX to PDF (video link already on slide 15)
 - [x] AI tools are allowed; reusing earlier work is allowed
 - [x] Team: Vipers Team, two members
 
@@ -36,7 +36,7 @@ What the Hack2skill submission form asks for (read on the dashboard, 27 Nov 2026
 - [x] Register on Hack2skill (done 24 Nov) and form the team
 - [x] Anthropic API key in Railway (27 Nov; $5 credit, auto-reload off). Check the balance before judging (1–2 Dec)
 - [x] Team name on slide 1: Vipers Team (confirmed 28 Nov)
-- [ ] Upload the video, then add its link to slide 15 and the form
+- [x] Video uploaded (Google Drive, 28 Nov) and its link added to slide 15; paste the same link into the form
 - [ ] Make the repo public, export the deck PDF, fill in the form and press **Submit**
 
 ## 3. Our honesty rules for the submission
