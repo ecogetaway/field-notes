@@ -235,3 +235,15 @@ export function combinedSavings(farm, actionIds, opts = {}) {
     totalAfterKg: after.totalKg,
   };
 }
+
+/**
+ * Everything the results screen shows, from ONE farm object (crop and district
+ * included), so the chart, the step cards and the headline can never disagree.
+ */
+export function farmReport(farm, stepIds) {
+  const footprint = computeFootprint(farm);
+  const actions = candidateActions(farm);
+  const savingsAll = combinedSavings(farm, actions.map((a) => a.id));
+  const savings = stepIds ? combinedSavings(farm, stepIds) : null;
+  return { footprint, actions, savingsAll, savings };
+}

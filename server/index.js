@@ -2,7 +2,7 @@ import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
-import { computeFootprint, candidateActions, combinedSavings } from "../src/lib/carbon.js";
+import { farmReport } from "../src/lib/carbon.js";
 import { DISTRICTS, CROPS } from "../src/lib/mp.js";
 import { getForecast } from "./weather.js";
 import { getAdvice, hasAiKey } from "./advisor.js";
@@ -60,14 +60,13 @@ app.post("/api/advise", async (req, res) => {
   const crop = CROPS[cropId];
   // Numbers are always computed here on the server, never taken from the client or the AI.
   const weather = await getForecast(district.lat, district.lon);
+  // One farm object (with crop and district) feeds the chart, the cards and the headline.
   const farmWithCrop = { ...farm, cropId, districtId };
-  const footprint = computeFootprint(farm);
-  const actions = candidateActions(farmWithCrop);
+  const { footprint, actions, savingsAll } = farmReport(farmWithCrop);
   const market = samplePrices(cropId, district);
-  const savingsAll = combinedSavings(farmWithCrop, actions.map((a) => a.id));
   const advice = await getAdvice({ farm, crop, district, footprint, actions, weather, market, lang });
   // Headline: what the recommended actions save together, from one combined re-run.
-  const savings = combinedSavings(farmWithCrop, advice.actions.map((a) => a.id));
+  const { savings } = farmReport(farmWithCrop, advice.actions.map((a) => a.id));
 
   res.json({ footprint, actions, savings, savingsAll, weather, market, advice });
 });

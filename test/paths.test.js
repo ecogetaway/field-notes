@@ -110,3 +110,28 @@ test("AI mode explains the code's steps: fixed headline whatever the model retur
   const s = combinedSavings(farm, out.map((a) => a.id));
   assert.equal(s.co2eSavedKg, 950); assert.equal(s.rsSaved, 18000); assert.equal(s.pctCut, 32);
 });
+
+import { farmReport } from "../src/lib/carbon.js";
+import { readFileSync } from "node:fs";
+
+test("chart total equals the headline's starting total for every crop, pump and irrigation (review round 8)", () => {
+  for (const cropId of Object.keys(CROPS)) for (const pump of ["diesel", "electric", "solar", "rainfed"]) for (const irrigation of ["flood", "sprinkler", "drip"]) {
+    const farm = { acres: 4, ureaKgPerAcre: CROPS[cropId].ureaKgPerAcre, dapKgPerAcre: CROPS[cropId].dapKgPerAcre, pump, dieselLitres: pump === "diesel" ? 150 : 0, electricKwh: pump === "electric" ? 300 : 0, irrigation, burnsResidue: true, cropId, districtId: "vidisha" };
+    const r = farmReport(farm, chooseSteps(candidateActions(farm)));
+    assert.equal(r.footprint.totalKg, r.savingsAll.totalBeforeKg, `${cropId}/${pump}/${irrigation}`);
+    assert.equal(r.footprint.totalKg, r.savings.totalBeforeKg, `${cropId}/${pump}/${irrigation}`);
+  }
+});
+
+test("rain-fed kharif soybean: leaching shows on the chart and in the headline", () => {
+  const farm = { acres: 5, ureaKgPerAcre: CROPS.soybean.ureaKgPerAcre, dapKgPerAcre: CROPS.soybean.dapKgPerAcre, pump: "rainfed", dieselLitres: 0, electricKwh: 0, irrigation: "flood", burnsResidue: false, cropId: "soybean", districtId: "vidisha" };
+  const r = farmReport(farm);
+  assert.equal(r.footprint.leaching, true);
+  assert.equal(r.footprint.totalKg, r.savingsAll.totalBeforeKg);
+});
+
+test("the server builds the chart from the same farm object as the headline", () => {
+  const src = readFileSync(new URL("../server/index.js", import.meta.url), "utf8");
+  assert.ok(!/computeFootprint\(farm\)/.test(src), "no footprint from the farm without crop");
+  assert.ok(/farmReport\(farmWithCrop\)/.test(src));
+});
