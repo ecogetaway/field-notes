@@ -1,6 +1,6 @@
 # Kisan Saarthi MP: what the demo video shows
 
-> Prepared with Claude on 27 Nov 2026. Video file: `Kisan_Saarthi_MP_demo.mp4` (1 min 56 s, 1080p). The video is shared by link on Google Drive (https://drive.google.com/file/d/1kGmQALUqRBcpifUvd_oAY50kUlp9ODiQ/view?usp=sharing), not stored in the repo.
+> Prepared with Claude on 27 Nov 2026. Video file: `Kisan_Saarthi_MP_demo.mp4` (1 min 56 s, 1080p). The video is shared by link on Google Drive (https://drive.google.com/file/d/1oga-rL8iwtTT78JlJvLjIl1_2SYjS3MV/view?usp=sharing), not stored in the repo.
 
 ## In one paragraph
 
@@ -57,4 +57,4 @@ The video shows the live prototype at fieldbuild.netlify.app being used for an e
 
 ## Uploading
 
-The video is on Google Drive, shared with "anyone with the link": https://drive.google.com/file/d/1kGmQALUqRBcpifUvd_oAY50kUlp9ODiQ/view?usp=sharing. The same link is on slide 15 of the deck ("GitHub and demo video") and goes in the Hack2skill form's "Demo video link" box.
+The video is on Google Drive, shared with "anyone with the link": https://drive.google.com/file/d/1oga-rL8iwtTT78JlJvLjIl1_2SYjS3MV/view?usp=sharing. The same link is on slide 15 of the deck ("GitHub and demo video") and goes in the Hack2skill form's "Demo video link" box.

@@ -25,7 +25,7 @@ What the Hack2skill submission form asks for (read on the dashboard, 27 Nov 2026
 - [x] Prototype Brief, up to 1,024 characters: drafted (FORM_TEXTS.md, kept outside the repo)
 - [x] Tech stack, up to 1,024 characters: drafted (FORM_TEXTS.md, kept outside the repo)
 - [ ] GitHub repo link, must be **public**: make field-notes public just before submitting
-- [x] Demo video link (1 min 56 s, Google Drive, anyone with the link): https://drive.google.com/file/d/1kGmQALUqRBcpifUvd_oAY50kUlp9ODiQ/view?usp=sharing
+- [x] Demo video link (1 min 56 s, Google Drive, anyone with the link): https://drive.google.com/file/d/1oga-rL8iwtTT78JlJvLjIl1_2SYjS3MV/view?usp=sharing
 - [x] Deployed link (optional): https://fieldbuild.netlify.app
 - [ ] Solution deck as PDF, 5 MB or less, on the Hack2skill template: export the PPTX to PDF (video link already on slide 15)
 - [x] AI tools are allowed; reusing earlier work is allowed
