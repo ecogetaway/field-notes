@@ -4,7 +4,7 @@
 
 ## In one paragraph
 
-The video shows the live prototype at fieldbuild.netlify.app being used for a typical Madhya Pradesh farm: 5 acres of wheat in Vidisha, using urea and DAP, a diesel pump and flood irrigation, and burning stubble after harvest. The farm's details go in as one Hindi sentence. The app fills in the form, calculates the farm's emissions, and shows what the suggested steps would save in CO₂e, rupees and water. The AI advisor then explains each step in simple Hindi. The app appears on the left of the screen, and English headings and captions on the right explain each step for the judges.
+The video shows the live prototype at fieldbuild.netlify.app being used for an example Madhya Pradesh farm: 5 acres of wheat in Vidisha, using urea and DAP, a diesel pump and flood irrigation, and burning stubble after harvest. The farm's details go in as one Hindi sentence. The app fills in the form, calculates the farm's emissions, and shows what the suggested steps would save in CO₂e, rupees and water. The AI advisor then explains each step in simple Hindi. The app appears on the left of the screen, and English headings and captions on the right explain each step for the judges.
 
 ## Scene by scene
 
@@ -27,7 +27,7 @@ The video shows the live prototype at fieldbuild.netlify.app being used for a ty
   In English: "I have five acres of wheat in Vidisha, 100 kg urea and 50 kg DAP per acre, the diesel pump uses 200 litres of diesel, I flood-irrigate the field and I burn the stubble."
 - **What the app heard (the green tick line):** the same details back as a short summary, so the farmer can confirm them.
 - **The AI's summary (start of the advice card):** most of this farm's emissions come from fertiliser (urea and DAP), then the diesel pump and stubble burning; the most useful change is a solar pump, which cuts diesel costs a lot.
-- **The weather tip:** no rain in the next 7 days, so top-dress urea with a light irrigation so it isn't wasted, and split urea into 2–3 doses following the Soil Health Card.
+- **The weather tip:** no rain in the next 7 days, so urea can be top-dressed this week on soil that is moist after irrigation.
 
 ## How the video was made
 
@@ -47,11 +47,11 @@ The video shows the live prototype at fieldbuild.netlify.app being used for a ty
 
 ## Questions judges might ask
 
-- **Is the advice really AI?** Yes. The card shows the "AI सलाह" label. If the AI is unavailable, the app says "demo mode" and uses fixed template text. The numbers are the same in both.
-- **Can the AI make up numbers?** No. The code calculates every figure from published factors, and the server checks the AI's chosen steps against the calculator's list.
+- **Is the advice really AI?** Yes. The card shows the "AI सलाह" label. If the AI is unavailable or slow (over 22 s), the app says "demo mode" and uses fixed template text. The numbers are the same in both.
+- **Can the AI make up numbers or pick the steps?** No. The code calculates every figure from published factors and chooses the steps; the AI only writes the explanation for those steps.
 - **Why are mandi prices "samples"?** Live Agmarknet prices are planned. The prototype labels its sample prices clearly. MSP is official.
 - **Does the solar figure include the pump's cost?** No. It's the diesel saved only, and the screen says so.
 
 ## Uploading
 
-Upload the video to YouTube as **Unlisted** (or to Google Drive with "anyone with the link"). The link goes on slide 13 of the deck and in the Hack2skill form's "Demo video link" box.
+Upload the video to YouTube as **Unlisted** (or to Google Drive with "anyone with the link"). The link goes on slide 15 of the deck ("GitHub and demo video") and in the Hack2skill form's "Demo video link" box.
