@@ -17,9 +17,9 @@ The video shows the live prototype at fieldbuild.netlify.app being used for an e
 | 0:33 | 3. What the farmer saves | Green savings card: **950 kg CO₂e less (32%)**, **₹18,000 saved**, **21.3 lakh litres of water saved** per season. Below it: all options together, 1,295 kg (44%) | Clear numbers in kg, rupees and litres; counted together, so no double counting |
 | 0:45 | 4. Emissions by source | 2,938 kg CO₂e a season (588 per acre); each source with its number on the same line: fertiliser N₂O 1,621 kg (55%), irrigation pump 536 (18%), stubble burning 414 (14%), CO₂ from urea 367 (13%) | The calculation behind the advice, from IPCC and CEA factors |
 | 0:53 | 5. Solar pump, sized by the sun | Solar pump card (पीएम-कुसुम / PM-KUSUM): 462 kg CO₂e and ₹15,498 diesel saved on its own. The yellow box shows the NASA calculation: about 200 pump hours a season at about 1 litre of diesel an hour, 5 irrigations, each spread over up to 7 days, so the sun runs about 86% of the pumping. This week's Open-Meteo sunshine is shown below the box, for timing only | Decentralised renewable energy, sized with real sunshine data, with every assumption on screen |
-| 1:08 | 6. Advice in simple Hindi | The "AI सलाह" (AI advice) label, the advice summary, a weather tip, and each step with how-to points, timing and scheme; the "सुनें" (listen) button | The AI explains in the farmer's language and is timed to the weather |
-| 1:21 | 7. Prices and weather | Official MSP (न्यूनतम समर्थन मूल्य) beside sample mandi prices (labelled as samples); 7-day forecast from Open-Meteo | Market and weather context; honest labelling of sample data |
-| 1:28 | Closing card | Next step: pilot with a Krishi Vigyan Kendra and an FPO in the Indore–Ujjain belt; fieldbuild.netlify.app; VipersTeam | What happens after the hackathon |
+| 1:09 | 6. Advice in simple Hindi | The "AI सलाह" (AI advice) label, the advice summary, a weather tip, and each step with how-to points, timing and scheme; the "सुनें" (listen) button | The AI explains in the farmer's language and is timed to the weather |
+| 1:22 | 7. Prices and weather | Official MSP (न्यूनतम समर्थन मूल्य) beside sample mandi prices (labelled as samples); 7-day forecast from Open-Meteo | Market and weather context; honest labelling of sample data |
+| 1:28 | Closing card | Next step: pilot with a Krishi Vigyan Kendra and an FPO in the Indore–Ujjain belt; fieldbuild.netlify.app; Vipers Team | What happens after the hackathon |
 
 ## The Hindi on screen, in English
 

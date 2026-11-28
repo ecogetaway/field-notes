@@ -29,13 +29,13 @@ What the Hack2skill submission form asks for (read on the dashboard, 27 Nov 2026
 - [x] Deployed link (optional): https://fieldbuild.netlify.app
 - [ ] Solution deck as PDF, 5 MB or less, on the Hack2skill template: export the PPTX to PDF after adding the video link
 - [x] AI tools are allowed; reusing earlier work is allowed
-- [x] Team: VipersTeam, two members
+- [x] Team: Vipers Team, two members
 
 ## 2. Things only you can do
 
 - [x] Register on Hack2skill (done 24 Nov) and form the team
 - [x] Anthropic API key in Railway (27 Nov; $5 credit, auto-reload off). Check the balance before judging (1–2 Dec)
-- [ ] Decide the team name on slide 1 (deck says "Vipers1Team"; Hack2skill shows "VipersTeam")
+- [x] Team name on slide 1: Vipers Team (confirmed 28 Nov)
 - [ ] Upload the video, then add its link to slide 15 and the form
 - [ ] Make the repo public, export the deck PDF, fill in the form and press **Submit**
 

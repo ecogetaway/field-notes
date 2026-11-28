@@ -14,11 +14,11 @@
 | 00:41 | ″ | The steps are counted together, so nothing is double counted. |
 | 00:45 | 4. Emissions by source | Code calculates the farm's emissions by source, using published IPCC and CEA factors. Fertiliser nitrogen is more than half. |
 | 00:53 | 5. Solar pump, sized by the sun | For a solar pump under PM-KUSUM, the app uses NASA's long-term sunshine for the irrigation months. |
-| 00:58 | ″ | Assuming about one litre of diesel an hour, and five irrigations, each spread over up to a week, the sun can run about eighty-six percent of this farm's pumping. |
-| 01:08 | 6. Advice in simple Hindi | The AI advisor explains each step in simple Hindi, timed to the seven-day forecast, with the government scheme to use. It can also read the advice aloud. |
-| 01:16 | ″ | The code produces every number and chooses the steps. The AI only explains them. |
-| 01:21 | 7. Prices and weather | Official MSP sits beside sample mandi prices, and the forecast comes from Open-Meteo. |
+| 00:59 | ″ | Assuming about one litre of diesel an hour, and five irrigations, each spread over up to a week, the sun can run about eighty-six percent of this farm's pumping. |
+| 01:09 | 6. Advice in simple Hindi | The AI advisor explains each step in simple Hindi, timed to the seven-day forecast, with the government scheme to use. It can also read the advice aloud. |
+| 01:17 | ″ | The code produces every number and chooses the steps. The AI only explains them. |
+| 01:22 | 7. Prices and weather | Official MSP sits beside sample mandi prices, and the forecast comes from Open-Meteo. |
 | 01:28 | Closing card | Next, we plan a pilot with a Krishi Vigyan Kendra and an FPO in the Indore–Ujjain belt. |
-| 01:33 | ″ | Kisan Saarthi MP. Lower emissions and lower costs, in the farmer's own language. |
+| 01:32 | ″ | Kisan Saarthi MP. Lower emissions and lower costs, in the farmer's own language. |
 
 The figures (950 kg, ₹18,000, 32%, 21.3 lakh litres, 86%) are fixed for this farm: the code chooses the suggested steps and the AI only explains them.
