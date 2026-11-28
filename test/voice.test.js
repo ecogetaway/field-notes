@@ -39,3 +39,18 @@ test("nothing recognised gives empty fields", () => {
   const { fields } = keywordParse("नमस्ते");
   assert.deepEqual(fields, {});
 });
+
+import { joinResults, SILENCE_MS } from "../src/lib/voice-text.js";
+
+test("mic: results are rebuilt each time, so pauses do not repeat or drop words (review: field test 28 Nov)", () => {
+  const r = (t, isFinal) => Object.assign([{ transcript: t }], { isFinal });
+  // Continuous mode returns ALL results so far on every event.
+  const ev1 = [r("विदिशा में", true)];
+  const ev2 = [r("विदिशा में", true), r("पांच एकड़ गेहूं", false)];
+  const ev3 = [r("विदिशा में", true), r("पांच एकड़ गेहूं है", true), r("दो बोरी यूरिया", false)];
+  assert.equal(joinResults(ev1).all, "विदिशा में");
+  assert.equal(joinResults(ev2).all, "विदिशा में पांच एकड़ गेहूं");
+  assert.equal(joinResults(ev3).all, "विदिशा में पांच एकड़ गेहूं है दो बोरी यूरिया");
+  assert.equal(joinResults(ev3).final, "विदिशा में पांच एकड़ गेहूं है");
+  assert.ok(SILENCE_MS >= 2500, "waits through a natural pause");
+});

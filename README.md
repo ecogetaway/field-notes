@@ -41,7 +41,7 @@ For development with hot reload, run `npm run dev` and open http://localhost:517
 npm test
 ```
 
-The 37 tests check the carbon maths against hand calculations, the Hindi voice parsing, the steps the code chooses, that the chart and the headline use the same farm details, and the exact figures and labels on the results screen.
+The 38 tests check the carbon maths against hand calculations, the Hindi voice parsing, how the mic joins a sentence spoken with pauses, the steps the code chooses, that the chart and the headline use the same farm details, and the exact figures and labels on the results screen.
 
 ## How the numbers stay honest
 

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { joinResults, SILENCE_MS, MAX_LISTEN_MS } from "./lib/voice-text.js";
 
 const Recognition = typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
@@ -39,18 +40,27 @@ export default function VoiceFill({ lang, t, onFields }) {
     const rec = new Recognition();
     rec.lang = lang === "hi" ? "hi-IN" : "en-IN";
     rec.interimResults = true;
-    rec.continuous = false;
-    let finalText = "";
+    rec.continuous = true;
+    let heard = { final: "", all: "" };
+    let silence;
+    const maxTimer = setTimeout(() => rec.stop(), MAX_LISTEN_MS);
+    const armSilence = () => { clearTimeout(silence); silence = setTimeout(() => rec.stop(), SILENCE_MS); };
     rec.onresult = (e) => {
-      let interim = "";
-      for (const r of e.results) (r.isFinal ? (finalText += r[0].transcript + " ") : (interim += r[0].transcript));
-      setText((finalText + interim).trim());
+      heard = joinResults(e.results);
+      setText(heard.all);
+      armSilence();
     };
     rec.onerror = (e) => {
+      if (e.error === "no-speech" || e.error === "aborted") return; // onend handles it
       setListening(false);
       setResult({ error: e.error === "not-allowed" ? t.voice.micBlocked : t.voice.micError });
     };
-    rec.onend = () => { setListening(false); if (finalText.trim()) send(finalText); };
+    rec.onend = () => {
+      clearTimeout(silence); clearTimeout(maxTimer);
+      setListening(false);
+      // Use everything heard, including words still marked interim when listening stopped.
+      if (heard.all) send(heard.all);
+    };
     recRef.current = rec;
     setText("");
     setResult(null);
