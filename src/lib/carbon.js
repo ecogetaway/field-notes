@@ -3,6 +3,7 @@
 
 import { GWP, NITROGEN, FERTILISERS, UREA_CO2, ENERGY, RESIDUE_BURNING, PRICES, ACTION_ASSUMPTIONS, IRRIGATION_DEPTH_MM, SQ_M_PER_ACRE, SOLAR_PUMP } from "./factors.js";
 import { PEAK_SUN_HRS_BY_MONTH } from "./solar-climatology.js";
+import { CROPS } from "./mp.js";
 
 // Litres of water saved per season by moving from flood to sprinkler or drip.
 export function waterSavedLitres(acres, cropId) {
@@ -15,11 +16,20 @@ export function waterSavedLitres(acres, cropId) {
 const round = (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d;
 
 // kg CO2e of N2O (direct + indirect) per kg of nitrogen applied
-export function n2oCo2ePerKgN() {
+// IPCC counts nitrogen leaching on irrigated land (except drip) and in wet seasons.
+// In MP that means irrigated fields and the monsoon (kharif) crop; a rain-fed or
+// drip-irrigated rabi field in the dry winter gets no leaching.
+export function leachingApplies(farm = {}) {
+  const irrigated = farm.pump !== "rainfed" && farm.irrigation !== "drip";
+  const monsoon = CROPS[farm.cropId]?.season === "kharif";
+  return irrigated || monsoon;
+}
+
+export function n2oCo2ePerKgN(leaching = true) {
   const direct = NITROGEN.EF1_direct.value;
   const indirect =
     NITROGEN.FracGASF.value * NITROGEN.EF4_volatilisation.value +
-    NITROGEN.FracLEACH.value * NITROGEN.EF5_leaching.value;
+    (leaching ? NITROGEN.FracLEACH.value * NITROGEN.EF5_leaching.value : 0);
   return (direct + indirect) * NITROGEN.N2O_per_N2O_N * GWP.N2O.value;
 }
 
@@ -43,7 +53,7 @@ export function computeFootprint(farm) {
 
   const sources = [];
 
-  const fertN2O = nKg * n2oCo2ePerKgN();
+  const fertN2O = nKg * n2oCo2ePerKgN(leachingApplies(farm));
   sources.push({ id: "fertiliser_n2o", kg: fertN2O });
 
   const ureaCo2 = ureaKg * UREA_CO2.value;
@@ -70,6 +80,7 @@ export function computeFootprint(farm) {
     ureaKg: round(ureaKg),
     dapKg: round(dapKg),
     nitrogenKg: round(nKg, 1),
+    leaching: leachingApplies(farm),
     burnAcres,
     totalKg: round(totalKg),
     perAcreKg: acres ? round(totalKg / acres) : 0,

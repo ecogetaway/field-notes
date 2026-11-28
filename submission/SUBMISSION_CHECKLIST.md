@@ -22,10 +22,10 @@ From the event page and FAQ (read 23 Nov 2026):
 What the Hack2skill submission form asks for (read on the dashboard, 27 Nov 2026):
 
 - [x] Challenge: Climate & Clean Energy
-- [x] Prototype Brief, up to 1,024 characters: drafted in FORM_TEXTS.md
-- [x] Tech stack, up to 1,024 characters: drafted in FORM_TEXTS.md
+- [x] Prototype Brief, up to 1,024 characters: drafted (FORM_TEXTS.md, kept outside the repo)
+- [x] Tech stack, up to 1,024 characters: drafted (FORM_TEXTS.md, kept outside the repo)
 - [ ] GitHub repo link, must be **public**: make field-notes public just before submitting
-- [ ] Demo video link: video ready (1 min 36 s); upload to YouTube as Unlisted
+- [ ] Demo video link: video ready (1 min 38 s); upload to YouTube as Unlisted
 - [x] Deployed link (optional): https://fieldbuild.netlify.app
 - [ ] Solution deck as PDF, 5 MB or less, on the Hack2skill template: export the PPTX to PDF after adding the video link
 - [x] AI tools are allowed; reusing earlier work is allowed

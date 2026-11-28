@@ -134,3 +134,19 @@ test("real district: Vidisha wheat, 200 L diesel", () => {
   assert.equal(act.coverageFallback, false);
   assert.ok(act.solarCoveragePct > 70 && act.solarCoveragePct < 100, String(act.solarCoveragePct));
 });
+
+import { leachingApplies } from "../src/lib/carbon.js";
+
+test("N2O leaching only where IPCC applies it: irrigated (not drip) or monsoon season (review round 7)", () => {
+  const base = { acres: 5, ureaKgPerAcre: 0, dapKgPerAcre: 50, pump: "diesel", dieselLitres: 0, electricKwh: 0, irrigation: "flood", burnsResidue: false };
+  assert.equal(leachingApplies({ ...base, cropId: "wheat" }), true, "irrigated wheat");
+  assert.equal(leachingApplies({ ...base, cropId: "chana", pump: "rainfed" }), false, "rain-fed rabi chana");
+  assert.equal(leachingApplies({ ...base, cropId: "wheat", irrigation: "drip" }), false, "drip");
+  assert.equal(leachingApplies({ ...base, cropId: "soybean", pump: "rainfed" }), true, "rain-fed kharif soybean (monsoon)");
+  // 250 kg DAP x 18% N = 45 kg N. With leaching 5.894 kg CO2e/kg N; without, IPCC direct + volatilisation only.
+  const withL = computeFootprint({ ...base, cropId: "chana" }).sources.find((s) => s.id === "fertiliser_n2o").kg;
+  const noL = computeFootprint({ ...base, cropId: "chana", pump: "rainfed" }).sources.find((s) => s.id === "fertiliser_n2o").kg;
+  assert.ok(Math.abs(withL - 45 * 5.894) <= 1, `${withL}`);
+  assert.ok(Math.abs(noL - 45 * (0.010 + 0.11 * 0.010) * (44 / 28) * 273) <= 1, `${noL}`);
+  assert.ok(noL < withL);
+});

@@ -13,7 +13,7 @@ export const NITROGEN = {
   EF1_direct: { value: 0.010, unit: "kg N2O-N per kg N applied", source: "IPCC 2019 Refinement, Vol. 4, Ch. 11, Table 11.1 (EF1, aggregated)" },
   FracGASF: { value: 0.11, unit: "fraction of synthetic N volatilised", source: "IPCC 2019 Refinement, Vol. 4, Ch. 11, Table 11.3" },
   EF4_volatilisation: { value: 0.010, unit: "kg N2O-N per kg N volatilised", source: "IPCC 2019 Refinement, Vol. 4, Ch. 11, Table 11.3 (EF4, aggregated)" },
-  FracLEACH: { value: 0.24, unit: "fraction of N leached (wet climate)", source: "IPCC 2019 Refinement, Vol. 4, Ch. 11, Table 11.3" },
+  FracLEACH: { value: 0.24, unit: "fraction of N leached (wet climate or irrigated land)", source: "IPCC 2019 Refinement, Vol. 4, Ch. 11, Table 11.3. Applied where IPCC applies it: irrigated land (except drip) and the monsoon (kharif) season. Zero for rain-fed or drip-irrigated rabi fields, where MP's dry winter makes leaching unlikely." },
   EF5_leaching: { value: 0.011, unit: "kg N2O-N per kg N leached", source: "IPCC 2019 Refinement, Vol. 4, Ch. 11, Table 11.3 (EF5)" },
   N2O_per_N2O_N: 44 / 28,
 };

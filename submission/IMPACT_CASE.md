@@ -83,7 +83,7 @@ Running cost: the AI costs about ₹15 per farmer per season (3 advice).
 
 ## Limits we state openly
 
-- N₂O uses IPCC default factors, including leaching (24% of nitrogen), which IPCC applies to wet climates and to irrigated land. A dry, rain-fed field would show a lower fertiliser share.
+- N₂O uses IPCC default factors. Leaching (24% of nitrogen) is counted where IPCC applies it: irrigated fields (except drip) and the monsoon (kharif) season. Rain-fed or drip-irrigated rabi fields get none, so the app shows them a lower fertiliser share.
 - Per-acre straw, flood-irrigation water per crop, and the 20% urea and 30% water/pumping cuts are planning estimates, not field measurements.
 - The grid electricity factor (0.727 kg CO₂ per kWh) is from CEA's CO₂ Baseline Database v20.0 (FY 2023-24). A newer version with 2024-25 data exists; we will update to it. It does not affect the worked example, which uses a diesel pump.
 - Solar pump savings exclude the pump's cost and subsidy. Solar coverage uses NASA POWER long-term sunshine for the crop's irrigation months, about 1 litre of diesel per pump hour, the usual irrigation count, and each irrigation spread over up to 7 days (all labelled assumptions).
